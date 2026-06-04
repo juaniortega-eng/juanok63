@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caminata de la Virgen del Cisne</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
+
+        :root {
+            --dorado: #C9A84C;
+            --dorado-claro: #E8D589;
+            --azul-oscuro: #1a2a4a;
+            --azul-medio: #2a4a7a;
+            --azul-profundo: #0f1f3a;
+            --crema: #FFF8E7;
+            --blanco: #ffffff;
+            --verde-camino: #3d7a4a;
+            --rojo-bandera: #8B1A1A;
+            --sombra: rgba(0,0,0,0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Lora', serif;
+            background: var(--azul-profundo);
+            color: var(--crema);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Pantalla de inicio */
+        #pantalla-inicio {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--azul-profundo) 0%, var(--azul-oscuro) 50%, #1a1a3e 100%);
+            position: relative;
+        }
+
+        #pantalla-inicio::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23c9a84c' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+        .titulo-principal {
+            font-family: 'Cinzel', serif;
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--dorado);
+            text-shadow: 2px 2px 8px var(--sombra);
+            margin-bottom: 10px;
+            animation: brillar 3s ease-in-out infinite;
+            position: relative;
+            z-index: 1;
+        }
+
+        .subtitulo {
+            font-size: 1.3rem;
+            color: var(--dorado-claro);
+            margin-bottom: 30px;
+            font-style: italic;
+            position: relative;
+            z-index: 1;
+        }
+
+        .icono-virgen {
+            font-size: 5rem;
+            margin: 20px 0;
+            animation: flotar 3s ease-in-out infinite;
+            position: relative;
+            z-index: 1;
+            filter: drop-shadow(0 0 20px rgba(201,168,76,0.4));
+        }
+
+        .historia-corta {
+            max-width: 700px;
+            font-size: 1.05rem;
+            line-height: 1.8;
+            margin: 20px auto;
+            padding: 25px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 15px;
+            border: 1px solid rgba(201,168,76,0.2);
+            position: relative;
+            z-index: 1;
+        }
+
+        .historia-corta p {
+            margin-bottom: 15px;
+        }
+
+        .btn-jugar {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            padding: 18px 60px;
+            margin-top: 25px;
+            background: linear-gradient(135deg, var(--dorado) 0%, var(--dorado-claro) 100%);
+            color: var(--azul-profundo);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(201,168,76,0.4);
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-jugar:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(201,168,76,0.6);
+        }
+
+        .instrucciones {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            max-width: 600px;
+            position: relative;
+            z-index: 1;
+            border: 1px solid rgba(201,168,76,0.15);
+        }
+
+        .instrucciones h3 {
+            color: var(--dorado);
+            margin-bottom: 10px;
+            font-family: 'Cinzel', serif;
+        }
+
+        .instrucciones ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .instrucciones li {
+            padding: 5px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .instrucciones li::before {
+            content: '✦';
+            position: absolute;
+            left: 0;
+            color: var(--dorado);
+        }
+
+        /* Pantalla del juego */
+        #pantalla-juego {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .barra-superior {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background: rgba(15,31,58,0.9);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(201,168,76,0.2);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .info-juego {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+        }
+
+        .info-item .etiqueta {
+            color: var(--dorado-claro);
+            font-size: 0.85rem;
+        }
+
+        .info-item .valor {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            color: var(--dorado);
+            font-size: 1.2rem;
+        }
+
+        /* Mapa de progreso */
+        .mapa-progreso {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(201,168,76,0.15);
+            overflow-x: auto;
+            gap: 10px;
+        }
+
+        .etapa {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            min-width: 100px;
+            opacity: 0.4;
+            transition: all 0.4s ease;
+        }
+
+        .etapa.activa {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        .etapa.completada {
+            opacity: 0.8;
+        }
+
+        .etapa.completada .icono-etapa {
+            background: var(--verde-camino);
+            border-color: var(--verde-camino);
+        }
+
+        .etapa.activa .icono-etapa {
+            background: var(--dorado);
+            border-color: var(--dorado);
+            color: var(--azul-profundo);
+            animation: pulso 2s infinite;
+        }
+
+        .icono-etapa {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            border: 3px solid rgba(201,168,76,0.3);
+            background: rgba(255,255,255,0.05);
+            transition: all 0.3s ease;
+        }
+
+        .nombre-etapa {
+            font-size: 0.8rem;
+            text-align: center;
+            color: var(--dorado-claro);
+            font-weight: 600;
+        }
+
+        .linea-etapa {
+            flex: 1;
+            height: 3px;
+            background: rgba(201,168,76,0.2);
+            min-width: 30px;
+            position: relative;
+        }
+
+        .linea-etapa.completada {
+            background: var(--verde-camino);
+        }
+
+        .linea-etapa.activa {
+            background: linear-gradient(90deg, var(--verde-camino) 0%, var(--dorado) 100%);
+        }
+
+        /* Tarjeta de pregunta */
+        .tarjeta-pregunta {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 35px;
+            border: 1px solid rgba(201,168,76,0.2);
+            animation: aparecer 0.5s ease;
+        }
+
+        .numero-pregunta {
+            font-family: 'Cinzel', serif;
+            color: var(--dorado);
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+        }
+
+        .texto-pregunta {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: var(--blanco);
+        }
+
+        .opciones {
+            display: grid;
+            gap: 12px;
+        }
+
+        .opcion {
+            padding: 18px 25px;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(201,168,76,0.2);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .opcion:hover {
+            background: rgba(201,168,76,0.1);
+            border-color: var(--dorado);
+            transform: translateX(5px);
+        }
+
+        .opcion.correcta {
+            background: rgba(61,122,74,0.3);
+            border-color: var(--verde-camino);
+            animation: correcta 0.5s ease;
+        }
+
+        .opcion.incorrecta {
+            background: rgba(139,26,26,0.3);
+            border-color: var(--rojo-bandera);
+            animation: incorrecta 0.5s ease;
+        }
+
+        .opcion.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .letra-opcion {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            color: var(--dorado);
+            min-width: 30px;
+        }
+
+        /* Retroalimentación */
+        .retroalimentacion {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            animation: aparecer 0.4s ease;
+        }
+
+        .retroalimentacion.correcta {
+            background: rgba(61,122,74,0.2);
+            border: 1px solid var(--verde-camino);
+        }
+
+        .retroalimentacion.incorrecta {
+            background: rgba(139,26,26,0.2);
+            border: 1px solid var(--rojo-bandera);
+        }
+
+        .retroalimentacion .titulo-retro {
+            font-family: 'Cinzel', serif;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .retroalimentacion.correcta .titulo-retro {
+            color: #6dc77a;
+        }
+
+        .retroalimentacion.incorrecta .titulo-retro {
+            color: #e07a7a;
+        }
+
+        .dato-curioso {
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(201,168,76,0.1);
+            border-radius: 10px;
+            font-style: italic;
+            color: var(--dorado-claro);
+            border-left: 4px solid var(--dorado);
+        }
+
+        .btn-continuar {
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            padding: 14px 45px;
+            margin-top: 20px;
+            background: linear-gradient(135deg, var(--dorado) 0%, var(--dorado-claro) 100%);
+            color: var(--azul-profundo);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-continuar:hover {
+            transform: scale(1.05);
+        }
+
+        /* Frase de caminante */
+        .frase-caminante {
+            max-width: 800px;
+            margin: 25px auto;
+            padding: 20px 30px;
+            background: rgba(201,168,76,0.08);
+            border-radius: 15px;
+            border: 1px solid rgba(201,168,76,0.15);
+            text-align: center;
+            font-style: italic;
+            color: var(--dorado-claro);
+            font-size: 1.1rem;
+            position: relative;
+        }
+
+        .frase-caminante::before {
+            content: '"';
+            font-size: 3rem;
+            color: var(--dorado);
+            position: absolute;
+            top: -10px;
+            left: 15px;
+            font-family: 'Cinzel', serif;
+            line-height: 1;
+        }
+
+        .frase-caminante .autor {
+            margin-top: 10px;
+            font-style: normal;
+            color: var(--dorado);
+            font-size: 0.9rem;
+        }
+
+        /* Pantalla de fin */
+        #pantalla-fin {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--azul-profundo) 0%, var(--azul-oscuro) 50%, #1a1a3e 100%);
+        }
+
+        .resultado-final {
+            max-width: 700px;
+            padding: 40px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            border: 2px solid var(--dorado);
+        }
+
+        .icono-final {
+            font-size: 6rem;
+            margin-bottom: 20px;
+        }
+
+        .titulo-final {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            color: var(--dorado);
+            margin-bottom: 20px;
+        }
+
+        .puntaje-final {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+
+        .puntaje-numero {
+            font-family: 'Cinzel', serif;
+            font-size: 3rem;
+            color: var(--dorado);
+        }
+
+        .mensaje-final {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(201,168,76,0.08);
+            border-radius: 10px;
+        }
+
+        .estadisticas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .stat-item {
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+        }
+
+        .stat-valor {
+            font-family: 'Cinzel', serif;
+            font-size: 2rem;
+            color: var(--dorado);
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--dorado-claro);
+            margin-top: 5px;
+        }
+
+        .btn-reiniciar {
+            font-family: 'Cinzel', serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            padding: 16px 50px;
+            background: linear-gradient(135deg, var(--dorado) 0%, var(--dorado-claro) 100%);
+            color: var(--azul-profundo);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .btn-reiniciar:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(201,168,76,0.5);
+        }
+
+        .creditos {
+            margin-top: 30px;
+            font-size: 0.9rem;
+            color: var(--dorado-claro);
+            opacity: 0.7;
+        }
+
+        /* Animaciones */
+        @keyframes brillar {
+            0%, 100% { text-shadow: 2px 2px 8px var(--sombra), 0 0 20px rgba(201,168,76,0.3); }
+            50% { text-shadow: 2px 2px 8px var(--sombra), 0 0 40px rgba(201,168,76,0.6); }
+        }
+
+        @keyframes flotar {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes pulso {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(201,168,76,0.4); }
+            50% { box-shadow: 0 0 0 15px rgba(201,168,76,0); }
+        }
+
+        @keyframes aparecer {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes correcta {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes incorrecta {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .titulo-principal { font-size: 2rem; }
+            .subtitulo { font-size: 1rem; }
+            .tarjeta-pregunta { padding: 20px; }
+            .texto-pregunta { font-size: 1.1rem; }
+            .barra-superior { padding: 10px 15px; }
+            .info-juego { gap: 15px; }
+            .mapa-progreso { padding: 15px 10px; }
+            .etapa { min-width: 70px; }
+            .icono-etapa { width: 40px; height: 40px; font-size: 1.1rem; }
+            .nombre-etapa { font-size: 0.65rem; }
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            animation: caer linear forwards;
+            z-index: 1000;
+        }
+
+        @keyframes caer {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Barra de progreso de distancia */
+        .barra-distancia {
+            max-width: 800px;
+            margin: 0 auto 25px;
+            padding: 15px 20px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            border: 1px solid rgba(201,168,76,0.15);
+        }
+
+        .info-distancia {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: var(--dorado-claro);
+        }
+
+        .progreso-barra {
+            height: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progreso-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--verde-camino) 0%, var(--dorado) 100%);
+            border-radius: 5px;
+            transition: width 0.8s ease;
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+
+<!-- PANTALLA DE INICIO -->
+<div id="pantalla-inicio">
+    <div class="icono-virgen">🙏</div>
+    <h1 class="titulo-principal">La Peregrinación de la Virgen del Cisne</h1>
+    <p class="subtitulo">Un viaje de fe, tradición y cultura ecuatoriana</p>
+
+    <div class="historia-corta">
+        <p>🇪🇨 <strong>El Cisne, Ecuador - 1594.</strong> Cuentan los abuelos que en tiempos de sequía, los pobladores de un humilde rincón llamado El Cisne confiaron su esperanza a la Virgen María. El escultor español <strong>Diego de Robles</strong> talló una imagen sagrada con dulce rostro y cabellos rizados, cariñosamente llamada <strong>"La Churonita"</strong>.</p>
+        <p>Cuando la Virgen fue entronizada, las lluvias regresaron, las cosechas florecieron y el hambre se alejó. Desde entonces, cada año en <strong>agosto</strong>, miles de peregrinos caminan más de <strong>70 kilómetros</strong> desde El Cisne hasta Loja en una de las manifestaciones de fe más grandes del Ecuador.</p>
+    </div>
+
+    <button class="btn-jugar" onclick="iniciarJuego()">🚶 Comenzar la Peregrinación</button>
+
+    <div class="instrucciones">
+        <h3>🎮 Cómo Jugar</h3>
+        <ul>
+            <li>Responde preguntas sobre la tradición de la Virgen del Cisne</li>
+            <li>Avanza por las 5 etapas del camino: El Cisne → San Pedro → La Y → La Urna → Loja</li>
+            <li>Cada respuesta correcta te acerca más a la Catedral de Loja</li>
+            <li>Aprende datos curiosos y frases típicas de los caminantes</li>
+            <li>¡Demuestra cuánto sabes sobre esta hermosa tradición!</li>
+        </ul>
+    </div>
+</div>
+
+<!-- PANTALLA DEL JUEGO -->
+<div id="pantalla-juego">
+    <div class="barra-superior">
+        <div class="info-juego">
+            <div class="info-item">
+                <span class="etiqueta">Puntuación:</span>
+                <span class="valor" id="puntaje">0</span>
+            </div>
+            <div class="info-item">
+                <span class="etiqueta">Pregunta:</span>
+                <span class="valor"><span id="pregunta-actual">1</span> / <span id="total-preguntas">15</span></span>
+            </div>
+            <div class="info-item">
+                <span class="etiqueta">Correctas:</span>
+                <span class="valor" id="correctas">0</span>
+            </div>
+        </div>
+        <div class="info-item">
+            <span class="etiqueta">Etapa:</span>
+            <span class="valor" id="etapa-actual">🌄 El Cisne</span>
+        </div>
+    </div>
+
+    <!-- Mapa de progreso -->
+    <div class="mapa-progreso" id="mapa-progreso">
+        <div class="etapa activa" data-etapa="0">
+            <div class="icono-etapa">⛪</div>
+            <div class="nombre-etapa">El Cisne</div>
+        </div>
+        <div class="linea-etapa" id="linea-0"></div>
+        <div class="etapa" data-etapa="1">
+            <div class="icono-etapa">🙏</div>
+            <div class="nombre-etapa">San Pedro de la Bendita</div>
+        </div>
+        <div class="linea-etapa" id="linea-1"></div>
+        <div class="etapa" data-etapa="2">
+            <div class="icono-etapa">🍊</div>
+            <div class="nombre-etapa">Catamayo (La Y)</div>
+        </div>
+        <div class="linea-etapa" id="linea-2"></div>
+        <div class="etapa" data-etapa="3">
+            <div class="icono-etapa">🛌</div>
+            <div class="nombre-etapa">La Urna</div>
+        </div>
+        <div class="linea-etapa" id="linea-3"></div>
+        <div class="etapa" data-etapa="4">
+            <div class="icono-etapa">🏛️</div>
+            <div class="nombre-etapa">Loja</div>
+        </div>
+    </div>
+
+    <!-- Barra de distancia -->
+    <div class="barra-distancia">
+        <div class="info-distancia">
+            <span id="km-recorridos">0 km recorridos</span>
+            <span id="km-restantes">70 km hasta Loja</span>
+        </div>
+        <div class="progreso-barra">
+            <div class="progreso-fill" id="progreso-fill" style="width: 0%"></div>
+        </div>
+    </div>
+
+    <!-- Frase de caminante -->
+    <div class="frase-caminante" id="frase-caminante">
+        <span id="texto-frase">"¡Viva la Virgen del Cisne!"</span>
+        <div class="autor">- Frase típica de los caminantes</div>
+    </div>
+
+    <!-- Tarjeta de pregunta -->
+    <div class="tarjeta-pregunta" id="tarjeta-pregunta">
+        <div class="numero-pregunta" id="numero-pregunta">Pregunta 1 de 15</div>
+        <div class="texto-pregunta" id="texto-pregunta">Cargando pregunta...</div>
+        <div class="opciones" id="opciones"></div>
+        <div class="retroalimentacion" id="retroalimentacion" style="display:none;"></div>
+    </div>
+</div>
+
+<!-- PANTALLA FINAL -->
+<div id="pantalla-fin">
+    <div class="resultado-final">
+        <div class="icono-final" id="icono-final">🏆</div>
+        <h2 class="titulo-final" id="titulo-final">¡Peregrinación Completada!</h2>
+        <div class="puntaje-final">
+            Tu puntuación: <span class="puntaje-numero" id="puntaje-final">0</span> / 1500
+        </div>
+        <div class="estadisticas">
+            <div class="stat-item">
+                <div class="stat-valor" id="stat-correctas">0</div>
+                <div class="stat-label">Correctas</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-valor" id="stat-total">15</div>
+                <div class="stat-label">Preguntas</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-valor" id="stat-porcentaje">0%</div>
+                <div class="stat-label">Aciertos</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-valor" id="stat-etapas">5</div>
+                <div class="stat-label">Etapas</div>
+            </div>
+        </div>
+        <div class="mensaje-final" id="mensaje-final"></div>
+        <button class="btn-reiniciar" onclick="reiniciarJuego()">🔄 Volver a Caminar</button>
+        <div class="creditos">
+            Basado en el proyecto "Cuentos Costumbres, Tradiciones y Saberes Ancestrales"<br>
+            Universidad Nacional de Loja - Pedagogía de las Ciencias Experimentales Informática<br>
+            Kenya Nathaly Guarnizo Esparza
+        </div>
+    </div>
+</div>
+
+<script>
+// ========== DATOS DEL JUEGO ==========
+
+const etapas = [
+    { nombre: "🌄 El Cisne", km: 0, descripcion: "El santuario de la Virgen" },
+    { nombre: "🙏 San Pedro de la Bendita", km: 18, descripcion: "Primera parada de descanso" },
+    { nombre: "🍊 Catamayo (La Y)", km: 35, descripcion: "Desayuno y descanso de 2 días" },
+    { nombre: "🛌 La Urna", km: 55, descripcion: "Almuerzo y descanso" },
+    { nombre: "🏛️ Loja", km: 70, descripcion: "¡Llegada a la Catedral!" }
+];
+
+const frasesCaminantes = [
+    "¡Viva la Virgen del Cisne!",
+    "Con fe todo se puede.",
+    "Cada paso es una promesa y una bendición.",
+    "Madre Santísima, acompáñanos en el camino.",
+    "Aunque el cansancio pese, la fe nos sostiene.",
+    "Caminamos con devoción y esperanza.",
+    "La Virgen nunca abandona a sus hijos.",
+    "Unidos en fe llegaremos hasta Loja.",
+    "El sacrificio del camino se convierte en bendición.",
+    "Gracias Virgencita por guiarnos y protegernos.",
+    "Entre rezos y cantos seguimos adelante.",
+    "La caminata es dura, pero la fe es más fuerte.",
+    "Cada año volvemos con el corazón lleno de gratitud.",
+    "La Virgen del Cisne nos une como pueblo y familia.",
+    "¡Aquisito nomás está Loja!",
+    "En la Y desayunamos.",
+    "¿Tienes linimento? Regálame un poquito.",
+    "En la URNA almorzamos y dormimos un ratito.",
+    "Pasamos la URNA y ya es solo bajada."
+];
+
+const preguntas = [
+    // ETAPA 1: EL CISNE (Preguntas 1-3)
+    {
+        pregunta: "¿En qué año comenzó la devoción a la Virgen del Cisne según la tradición?",
+        opciones: ["1575", "1594", "1602", "1620"],
+        correcta: 1,
+        explicacion: "La devoción comenzó en 1594, cuando los pobladores de El Cisne, guiados por el obispo don Luis López de Solís, iniciaron esta tradición de fe.",
+        puntos: 100
+    },
+    {
+        pregunta: "¿Quién fue el escultor español que talló la imagen sagrada de la Virgen del Cisne?",
+        opciones: ["Francisco de Goya", "Diego de Robles", "Bartolomé Esteban Murillo", "Juan de Mesa"],
+        correcta: 1,
+        explicacion: "Diego de Robles fue el escultor español que talló la imagen con dulce rostro y cabellos rizados, por lo que el pueblo cariñosamente la llamó 'La Churonita'.",
+        puntos: 100
+    },
+    {
+        pregunta: "¿Qué apodo cariñoso le dieron al pueblo a la imagen de la Virgen del Cisne por su apariencia?",
+        opciones: ["La Morenita", "La Churonita", "La Divina", "La Peregrina"],
+        correcta: 1,
+        explicacion: "El pueblo la llamó 'La Churonita' debido a su dulce rostro y cabellos rizados. 'Churo' es un término que en la región se asocia con el cabello rizado.",
+        puntos: 100
+    },
+    // ETAPA 2: SAN PEDRO (Preguntas 4-6)
+    {
+        pregunta: "¿En qué mes del año se realiza la caminata de la Virgen del Cisne?",
+        opciones: ["Julio", "Agosto", "Septiembre", "Octubre"],
+        correcta: 1,
+        explicacion: "La caminata se realiza en agosto, específicamente del 17 al 20 de agosto, cuando La Churonita es llevada desde El Cisne hasta la ciudad de Loja.",
+        puntos: 100
+    },
+    {
+        pregunta: "¿Cuál es la distancia aproximada que recorren los peregrinos desde El Cisne hasta Loja?",
+        opciones: ["30 kilómetros", "50 kilómetros", "70 kilómetros", "100 kilómetros"],
+        correcta: 2,
+        explicacion: "La caminata cubre más de 70 kilómetros de fe, promesas y amor, desde el santuario de El Cisne hasta la ciudad de Loja.",
+        puntos: 100
+    },
+    {
+        pregunta: "¿Cuál es la primera parada importante después de salir de El Cisne?",
+        opciones: ["Catamayo", "La Urna", "San Pedro de la Bendita", "La Y"],
+        correcta: 2,
+        explicacion: "San Pedro de la Bendita es la primera parada del camino, donde los peregrinos descansan antes de continuar su trayecto hacia Catamayo.",
+        puntos: 100
+    },
+    // ETAPA 3: CATAMAYO/LA Y (Preguntas 7-9)
+    {
+        pregunta: "¿Cuántos días descansan los peregrinos en Catamayo durante la romería?",
+        opciones: ["1 día", "2 días", "3 días", "No descansan"],
+        correcta: 1,
+        explicacion: "En Catamayo los peregrinos descansan por 2 días antes de continuar el último tramo del camino hacia la ciudad de Loja.",
+        puntos: 100
+    },
+    {
+        pregunta: "¿A qué cargo es nombrada la Virgen del Cisne al llegar a la Brigada de Infantería No. 7 de Loja?",
+        opciones: ["Capellana", "Generala de la Brigada", "Protectora del Ejército", "Madre Espiritual"],
+        correcta: 1,
+        explicacion: "En la Brigada de Infantería Número 7 de Loja, la Virgen del Cisne es nombrada 'Generala de la Brigada' antes de entrar a la ciudad.",
+        puntos: 100
+    },
+    {
+        pregunta: "¿Qué se celebra durante las 'Noches del Peregrino' en Loja?",
+        opciones: ["Procesiones silenciosas", "Quema de castillos de luces y presentaciones artísticas", "Misa de gallo", "Retiros espirituales"],
+        correcta: 1,
+        explicacion: "Las Noches del Peregrino incluyen la quema de castillos de luces creados por priostes de Cuenca, presentaciones de artistas locales y mucha celebración.",
+        puntos: 100
+    },
+    // ETAPA 4: LA URNA (Preguntas 10-12)
+    {
+        pregunta: "¿Hasta qué fecha permanece la Virgen del Cisne en la Catedral de Loja antes de regresar?",
+        opciones: ["15 de septiembre", "1 de noviembre", "25 de diciembre", "31 de octubre"],
+        correcta: 1,
+        explicacion: "La Virgen permanece en la iglesia de la Catedral de Loja hasta el 1 de noviembre, cuando inicia su regreso a El Cisne, nuevamente acompañada por un río de devotos.",
+        puntos: 100
+    },
+    {
+        pregunta: "¿Aproximadamente cuántos peregrinos participan cada año en la caminata de la Virgen del Cisne?",
+        opciones: ["Más de 100,000", "Más de 250,000", "Más de 500,000", "Más de 1,000,000"],
+        correcta: 2,
+        explicacion: "Más de 500,000 peregrinos participan cada año en esta manifestación de fe, convirtiéndola en una de las más grandes del Ecuador.",
+        puntos: 100
+    },
+    {
+        pregunta: "¿Quién decretó oficialmente la Feria de Loja el 18 de octubre de 1829?",
+        opciones: ["José de San Martín", "Simón Bolívar", "Antonio José de Sucre", "Eloy Alfaro"],
+        correcta: 1,
+        explicacion: "La Feria de Loja fue oficialmente decretada por el Libertador Simón Bolívar el 18 de octubre de 1829. Se dice que también visitó el santuario y rindió homenaje a la Virgen.",
+        puntos: 100
+    },
+    // ETAPA 5: LOJA (Preguntas 13-15)
+    {
+        pregunta: "¿Qué evento trágico ocurrido en 1996 llevó al cierre de la vía entre Loja y Catamayo durante la romería?",
+        opciones: ["Un incendio forestal", "Un accidente de tránsito", "Un deslave", "Una inundación"],
+        correcta: 1,
+        explicacion: "El cierre de la vía se fortaleció después del trágico accidente ocurrido en 1996, que evidenció el peligro de la circulación de vehículos mientras miles de peregrinos caminaban.",
+        puntos: 100
+    },
+    {
+        pregunta: "¿Qué tipo de apoyo reciben los caminantes durante los tres tramos del recorrido?",
+        opciones: ["Solo apoyo médico", "Comida, bebidas y escolta policial", "Alojamiento gratuito", "Transporte alternativo"],
+        correcta: 1,
+        explicacion: "Durante los 3 tramos, personas y empresas regalan comida, cafecito con pan, aguas, naranjas y mandarinas. Además, el cuerpo policial acompaña y escolta a la Virgen durante todo el recorrido.",
+        puntos: 100
+    },
+    {
+        pregunta: "¿Qué se celebra paralelamente a la romería para mostrar la riqueza cultural del pueblo?",
+        opciones: ["La Feria de la Interculturalidad", "El Festival de Música Clásica", "Las Olimpiadas Regionales", "La Feria del Libro"],
+        correcta: 0,
+        explicacion: "La Feria de la Interculturalidad se celebra con juegos, música y emprendimientos que reflejan la riqueza del pueblo lojano y ecuatoriano.",
+        puntos: 100
+    }
+];
+
+// ========== VARIABLES DE ESTADO ==========
+
+let preguntaActual = 0;
+let puntaje = 0;
+let correctas = 0;
+let etapaActual = 0;
+let preguntasPorEtapa = 3;
+let respondido = false;
+
+// ========== FUNCIONES ==========
+
+function iniciarJuego() {
+    document.getElementById('pantalla-inicio').style.display = 'none';
+    document.getElementById('pantalla-juego').style.display = 'block';
+    document.getElementById('pantalla-fin').style.display = 'none';
+
+    preguntaActual = 0;
+    puntaje = 0;
+    correctas = 0;
+    etapaActual = 0;
+    respondido = false;
+
+    document.getElementById('total-preguntas').textContent = preguntas.length;
+    actualizarMapa();
+    mostrarPregunta();
+}
+
+function mostrarPregunta() {
+    respondido = false;
+    const pregunta = preguntas[preguntaActual];
+    const nuevaEtapa = Math.floor(preguntaActual / preguntasPorEtapa);
+
+    // Si cambiamos de etapa
+    if (nuevaEtapa !== etapaActual && nuevaEtapa < etapas.length) {
+        etapaActual = nuevaEtapa;
+        actualizarMapa();
+    }
+
+    // Actualizar info
+    document.getElementById('pregunta-actual').textContent = preguntaActual + 1;
+    document.getElementById('puntaje').textContent = puntaje;
+    document.getElementById('correctas').textContent = correctas;
+    document.getElementById('etapa-actual').textContent = etapas[etapaActual].nombre;
+
+    // Actualizar km
+    const kmRecorridos = Math.round((preguntaActual / preguntas.length) * 70);
+    document.getElementById('km-recorridos').textContent = kmRecorridos + ' km recorridos';
+    document.getElementById('km-restantes').textContent = (70 - kmRecorridos) + ' km hasta Loja';
+    document.getElementById('progreso-fill').style.width = ((preguntaActual / preguntas.length) * 100) + '%';
+
+    // Mostrar frase de caminante
+    const fraseIndex = preguntaActual % frasesCaminantes.length;
+    document.getElementById('texto-frase').textContent = '"' + frasesCaminantes[fraseIndex] + '"';
+
+    // Actualizar pregunta
+    document.getElementById('numero-pregunta').textContent = `Pregunta ${preguntaActual + 1} de ${preguntas.length}`;
+    document.getElementById('texto-pregunta').textContent = pregunta.pregunta;
+
+    // Limpiar retroalimentación
+    document.getElementById('retroalimentacion').style.display = 'none';
+
+    // Mostrar opciones
+    const opcionesContainer = document.getElementById('opciones');
+    opcionesContainer.innerHTML = '';
+
+    const letras = ['A', 'B', 'C', 'D'];
+    pregunta.opciones.forEach((opcion, index) => {
+        const btn = document.createElement('div');
+        btn.className = 'opcion';
+        btn.innerHTML = `<span class="letra-opcion">${letras[index]}</span> ${opcion}`;
+        btn.onclick = () => seleccionarOpcion(index);
+        opcionesContainer.appendChild(btn);
+    });
+
+    // Animación de entrada
+    const tarjeta = document.getElementById('tarjeta-pregunta');
+    tarjeta.style.animation = 'none';
+    setTimeout(() => tarjeta.style.animation = 'aparecer 0.5s ease', 10);
+}
+
+function seleccionarOpcion(index) {
+    if (respondido) return;
+    respondido = true;
+
+    const pregunta = preguntas[preguntaActual];
+    const opciones = document.querySelectorAll('.opcion');
+    const letras = ['A', 'B', 'C', 'D'];
+
+    // Deshabilitar todas las opciones
+    opciones.forEach(op => op.classList.add('disabled'));
+
+    // Mostrar resultado
+    if (index === pregunta.correcta) {
+        opciones[index].classList.add('correcta');
+        puntaje += pregunta.puntos;
+        correctas++;
+        mostrarRetroalimentacion(true, pregunta.explicacion);
+    } else {
+        opciones[index].classList.add('incorrecta');
+        opciones[pregunta.correcta].classList.add('correcta');
+        mostrarRetroalimentacion(false, pregunta.explicacion);
+    }
+}
+
+function mostrarRetroalimentacion(esCorrecta, explicacion) {
+    const retro = document.getElementById('retroalimentacion');
+    retro.className = 'retroalimentacion ' + (esCorrecta ? 'correcta' : 'incorrecta');
+    retro.innerHTML = `
+        <div class="titulo-retro">${esCorrecta ? '✅ ¡Correcto!' : '❌ Incorrecto'}</div>
+        <div>${explicacion}</div>
+        <button class="btn-continuar" onclick="continuar()">
+            ${preguntaActual < preguntas.length - 1 ? 'Continuar el camino →' : '🏛️ Ver resultado final'}
+        </button>
+    `;
+    retro.style.display = 'block';
+
+    // Scroll hacia la retroalimentación
+    setTimeout(() => retro.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+}
+
+function continuar() {
+    preguntaActual++;
+
+    if (preguntaActual >= preguntas.length) {
+        mostrarPantallaFinal();
+    } else {
+        mostrarPregunta();
+    }
+}
+
+function actualizarMapa() {
+    const etapasElements = document.querySelectorAll('.etapa');
+    const lineasElements = document.querySelectorAll('.linea-etapa');
+
+    etapasElements.forEach((el, index) => {
+        el.classList.remove('activa', 'completada');
+        if (index < etapaActual) {
+            el.classList.add('completada');
+        } else if (index === etapaActual) {
+            el.classList.add('activa');
+        }
+    });
+
+    lineasElements.forEach((el, index) => {
+        el.classList.remove('activa', 'completada');
+        if (index < etapaActual) {
+            el.classList.add('completada');
+        } else if (index === etapaActual) {
+            el.classList.add('activa');
+        }
+    });
+}
+
+function mostrarPantallaFinal() {
+    document.getElementById('pantalla-juego').style.display = 'none';
+    document.getElementById('pantalla-fin').style.display = 'flex';
+
+    const porcentaje = Math.round((correctas / preguntas.length) * 100);
+
+    document.getElementById('puntaje-final').textContent = puntaje;
+    document.getElementById('stat-correctas').textContent = correctas;
+    document.getElementById('stat-porcentaje').textContent = porcentaje + '%';
+
+    // Mensaje según desempeño
+    let mensaje = '';
+    let icono = '';
+    let titulo = '';
+
+    if (porcentaje >= 90) {
+        icono = '🏆';
+        titulo = '¡Peregrino Experto!';
+        mensaje = `¡Increíble! Has completado la peregrinación con una fe inquebrantable. Eres un verdadero conocedor de la tradición de la Virgen del Cisne. Como los devotos que caminan descalzos los 70 kilómetros, tú has demostrado un compromiso total con esta hermosa tradición ecuatoriana. ¡${correctas} de ${preguntas.length} respuestas correctas!`;
+        crearConfetti();
+    } else if (porcentaje >= 70) {
+        icono = '🥇';
+        titulo = '¡Devoto Caminante!';
+        mensaje = `¡Excelente trabajo! Has llegado a la Catedral de Loja con una fe sólida. Sabes mucho sobre la tradición de la Virgen del Cisne y su importancia para el pueblo lojano y ecuatoriano. ¡${correctas} de ${preguntas.length} respuestas correctas! Sigue compartiendo esta hermosa tradición.`;
+        crearConfetti();
+    } else if (porcentaje >= 50) {
+        icono = '🥾';
+        titulo = '¡Peregrino en Formación!';
+        mensaje = `¡Buen esfuerzo! Has completado el camino y llegado a Loja. Aunque el camino de la fe es largo, cada paso cuenta. Has aprendido mucho sobre la tradición de la Virgen del Cisne. ¡${correctas} de ${preguntas.length} respuestas correctas! Vuelve a caminar para aprender más.`;
+    } else {
+        icono = '🕯️';
+        titulo = '¡El Camino Continúa!';
+        mensaje = `Cada peregrinación comienza con un primer paso. Aunque esta vez el camino fue difícil, la fe mueve montañas. La tradición de la Virgen del Cisne tiene siglos de historia y siempre hay más por aprender. ¡${correctas} de ${preguntas.length} respuestas correctas! No te desanimes, vuelve a intentarlo.`;
+    }
+
+    document.getElementById('icono-final').textContent = icono;
+    document.getElementById('titulo-final').textContent = titulo;
+    document.getElementById('mensaje-final').textContent = mensaje;
+}
+
+function reiniciarJuego() {
+    // Limpiar confetti
+    document.querySelectorAll('.confetti').forEach(el => el.remove());
+    iniciarJuego();
+}
+
+function crearConfetti() {
+    const colores = ['#C9A84C', '#E8D589', '#ffffff', '#3d7a4a', '#8B1A1A'];
+    for (let i = 0; i < 50; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = Math.random() * 100 + 'vw';
+        confetti.style.backgroundColor = colores[Math.floor(Math.random() * colores.length)];
+        confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+        confetti.style.animationDelay = Math.random() * 2 + 's';
+        confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+        confetti.style.width = (Math.random() * 10 + 5) + 'px';
+        confetti.style.height = (Math.random() * 10 + 5) + 'px';
+        document.body.appendChild(confetti);
+    }
+}
+
+// ========== INICIALIZACIÓN ==========
+
+document.addEventListener('DOMContentLoaded', function() {
+    // La pantalla de inicio se muestra por defecto
+});
+</script>
+
+</body>
+</html>

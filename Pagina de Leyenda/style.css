@@ -1,0 +1,899 @@
+<style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ====== COLORES INSTITUCIONALES UNL ====== */
+        :root {
+            --unl-rojo: #BF0811;
+            --unl-rojo-claro: #D63333;
+            --unl-verde: #488E3A;
+            --unl-verde-claro: #5AA84A;
+            --unl-negro: #211915;
+            --unl-azul: #004C7B;
+            --unl-verde-oliva: #648F39;
+            --unl-dorado: #C8A415;
+            --unl-fondo: #F5F0E8;
+            --unl-fondo-claro: #FAF8F3;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--unl-fondo) 0%, #E8E0D0 25%, var(--unl-fondo-claro) 50%, #E8E0D0 75%, var(--unl-fondo) 100%);
+            color: var(--unl-negro);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* ====== ENCABEZADO INSTITUCIONAL ====== */
+        .institutional-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1001;
+            background: var(--unl-azul);
+            padding: 0.8rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--unl-rojo);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .header-logo {
+            height: 55px;
+            width: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+
+        .header-text {
+            color: #FFFFFF;
+            text-align: center;
+        }
+
+        .header-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 0.2rem;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .header-subtitle {
+            font-size: 0.85rem;
+            font-weight: 400;
+            color: rgba(255,255,255,0.9);
+            letter-spacing: 0.5px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+        }
+
+        .header-logo-right {
+            height: 55px;
+            width: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+
+        /* ====== NAVBAR ====== */
+        .navbar {
+            position: fixed;
+            top: 85px; /* Ajustado para estar debajo del encabezado institucional */
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 0.5rem 3rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--unl-rojo);
+            transition: all 0.4s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .navbar.scrolled {
+            padding: 0.3rem 3rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 3rem;
+        }
+
+        .nav-links li {
+            position: relative;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: rgba(255,255,255,0.9);
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 0.5rem 0;
+            transition: color 0.3s ease;
+            position: relative;
+            display: block;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #FFFFFF;
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: #FFFFFF;
+        }
+
+        .nav-links a:hover::after,
+        .nav-links a.active::after {
+            width: 100%;
+        }
+
+        .mobile-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            z-index: 1002;
+        }
+
+        .mobile-toggle span {
+            width: 25px;
+            height: 2px;
+            background: #FFFFFF;
+            transition: all 0.3s ease;
+        }
+
+        .mobile-toggle.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+
+        .mobile-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .mobile-toggle.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(5px, -5px);
+        }
+
+        /* ====== PARTICLES CANVAS ====== */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ====== SECTIONS ====== */
+        section {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            padding: 10rem 3rem 4rem; /* Aumentado para compensar el doble header */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* ====== INICIO ====== */
+        #inicio {
+            text-align: center;
+        }
+
+        .hero-title {
+            font-size: 4.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--unl-negro) 0%, var(--unl-rojo) 50%, var(--unl-verde) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeInUp 1s ease;
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem;
+            color: #4a4a4a;
+            margin-bottom: 2.5rem;
+            max-width: 600px;
+            animation: fadeInUp 1s ease 0.2s both;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            animation: fadeInUp 1s ease 0.4s both;
+        }
+
+        .btn {
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 50px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--unl-rojo) 0%, #8B0000 100%);
+            color: #ffffff;
+            box-shadow: 0 10px 30px rgba(191, 8, 17, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(191, 8, 17, 0.6);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.8);
+            color: var(--unl-negro);
+            border: 2px solid var(--unl-verde);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--unl-rojo);
+            background: rgba(255, 255, 255, 0.95);
+            transform: translateY(-3px);
+        }
+
+        /* ====== NUESTRA COMUNIDAD ====== */
+        #comunidad {
+            background: linear-gradient(180deg, rgba(245,240,232,0.5) 0%, rgba(232,224,208,0.7) 100%);
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--unl-negro) 0%, var(--unl-verde) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-desc {
+            color: #4a4a4a;
+            max-width: 600px;
+            font-size: 1.1rem;
+        }
+
+        .community-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2.5rem;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .community-card {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid var(--unl-verde);
+            border-radius: 24px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            cursor: pointer;
+            position: relative;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .community-card:hover {
+            transform: translateY(-12px);
+            border-color: var(--unl-rojo);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.5s ease;
+            border-bottom: 3px solid var(--unl-verde);
+        }
+
+        .community-card:hover .card-image {
+            transform: scale(1.08);
+        }
+
+        .card-content {
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--unl-negro);
+        }
+
+        .card-text {
+            color: #555;
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .card-text strong {
+            color: var(--unl-rojo);
+        }
+
+        .stats-row {
+            display: flex;
+            justify-content: center;
+            gap: 4rem;
+            margin-top: 4rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--unl-rojo) 0%, var(--unl-verde) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: #4a4a4a;
+            font-size: 0.9rem;
+            margin-top: 0.3rem;
+        }
+
+        /* ====== BIBLIOTECA ====== */
+        #biblioteca {
+            background: linear-gradient(180deg, rgba(232,224,208,0.7) 0%, rgba(245,240,232,0.5) 100%);
+        }
+
+        .library-container {
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .search-bar {
+            display: flex;
+            max-width: 600px;
+            margin: 0 auto 3rem;
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid var(--unl-verde);
+            border-radius: 50px;
+            padding: 0.5rem 0.5rem 0.5rem 1.5rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .search-bar:focus-within {
+            border-color: var(--unl-rojo);
+            box-shadow: 0 0 20px rgba(191, 8, 17, 0.2);
+        }
+
+        .search-bar input {
+            flex: 1;
+            background: none;
+            border: none;
+            color: var(--unl-negro);
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .search-bar input::placeholder {
+            color: #888;
+        }
+
+        .search-bar button {
+            background: linear-gradient(135deg, var(--unl-rojo) 0%, #8B0000 100%);
+            border: none;
+            color: #ffffff;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .search-bar button:hover {
+            transform: scale(1.05);
+        }
+
+        /* ====== PRIMER CUENTO DESTACADO ====== */
+        .featured-book {
+            margin-bottom: 2.5rem;
+        }
+
+        .featured-book .book-card {
+            display: flex;
+            flex-direction: row;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            overflow: hidden;
+            border: 3px solid var(--unl-verde);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+            transition: all 0.4s ease;
+            cursor: pointer;
+        }
+
+        .featured-book .book-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.18);
+            border-color: var(--unl-rojo);
+        }
+
+        .featured-book .book-cover {
+            width: 280px;
+            min-width: 280px;
+            height: 320px;
+            background: linear-gradient(135deg, var(--unl-verde) 0%, var(--unl-verde-oliva) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 6rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .featured-book .book-cover::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.15) 50%, transparent 70%);
+            animation: shimmer 3s infinite;
+        }
+
+        .featured-book .book-info {
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            flex: 1;
+        }
+
+        .featured-book .book-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--unl-negro);
+        }
+
+        .featured-book .book-author {
+            color: var(--unl-rojo);
+            font-size: 1rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        .featured-book .book-rating {
+            display: flex;
+            gap: 0.2rem;
+            margin-bottom: 1rem;
+            color: var(--unl-dorado);
+            font-size: 1.2rem;
+        }
+
+        .featured-book .book-desc {
+            color: #555;
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .featured-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--unl-rojo) 0%, #8B0000 100%);
+            color: #fff;
+            padding: 0.3rem 1rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            width: fit-content;
+        }
+
+        /* ====== GRID DE CUENTOS RESTANTES ====== */
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+        }
+
+        .book-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            cursor: pointer;
+            border: 2px solid var(--unl-verde);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .book-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            border-color: var(--unl-rojo);
+        }
+
+        .book-cover {
+            height: 200px;
+            background: linear-gradient(135deg, var(--unl-verde) 0%, var(--unl-verde-oliva) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .book-cover::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.15) 50%, transparent 70%);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) translateY(-100%); }
+            100% { transform: translateX(100%) translateY(100%); }
+        }
+
+        .book-info {
+            padding: 1.8rem;
+        }
+
+        .book-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: var(--unl-negro);
+        }
+
+        .book-author {
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        .book-rating {
+            display: flex;
+            gap: 0.2rem;
+            margin-top: 0.8rem;
+            color: var(--unl-dorado);
+        }
+
+        /* ====== JUEGOS ====== */
+        #juegos {
+            background: linear-gradient(180deg, rgba(245,240,232,0.5) 0%, rgba(232,224,208,0.7) 100%);
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .game-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid var(--unl-verde);
+            transition: all 0.4s ease;
+            position: relative;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            border-color: var(--unl-rojo);
+        }
+
+        .game-banner {
+            height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+        }
+
+        .game-banner.alt1 { background: linear-gradient(135deg, var(--unl-rojo) 0%, #8B0000 100%); }
+        .game-banner.alt2 { background: linear-gradient(135deg, var(--unl-verde) 0%, var(--unl-verde-oliva) 100%); }
+        .game-banner.alt3 { background: linear-gradient(135deg, var(--unl-azul) 0%, #0066AA 100%); }
+        .game-banner.alt4 { background: linear-gradient(135deg, var(--unl-dorado) 0%, #E8C84A 100%); }
+
+        .play-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .game-card:hover .play-overlay {
+            opacity: 1;
+        }
+
+        .play-btn {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #333;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            text-decoration: none;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .game-info {
+            padding: 1.5rem;
+        }
+
+        .game-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--unl-negro);
+        }
+
+        .game-desc {
+            color: #555;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .game-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .game-tag {
+            background: rgba(72, 142, 58, 0.15);
+            color: var(--unl-verde);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .game-players {
+            color: #555;
+            font-size: 0.85rem;
+        }
+
+        /* ====== FOOTER ====== */
+        footer {
+            background: var(--unl-verde);
+            border-top: 3px solid var(--unl-rojo);
+            padding: 3rem;
+            text-align: center;
+            color: rgba(255,255,255,0.9);
+            position: relative;
+            z-index: 1;
+        }
+
+        footer p {
+            margin-bottom: 1rem;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .social-links a {
+            color: rgba(255,255,255,0.85);
+            font-size: 1.5rem;
+            transition: color 0.3s ease;
+            text-decoration: none;
+        }
+
+        .social-links a:hover {
+            color: var(--unl-dorado);
+        }
+
+        /* ====== ANIMATIONS ====== */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ====== RESPONSIVE ====== */
+        @media (max-width: 768px) {
+            .institutional-header {
+                padding: 0.6rem 1rem;
+            }
+
+            .header-title {
+                font-size: 1.1rem;
+            }
+
+            .header-subtitle {
+                font-size: 0.7rem;
+            }
+
+            .header-logo, .header-logo-right {
+                height: 40px;
+            }
+
+            .navbar {
+                top: 70px;
+                padding: 0.5rem 1.5rem;
+                justify-content: space-between;
+            }
+
+            .nav-links {
+                position: fixed;
+                top: 70px;
+                right: -100%;
+                width: 70%;
+                height: 100vh;
+                background: rgba(191, 8, 17, 0.98);
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                gap: 2.5rem;
+                transition: right 0.4s ease;
+                backdrop-filter: blur(20px);
+            }
+
+            .nav-links.active {
+                right: 0;
+            }
+
+            .nav-links a {
+                font-size: 1.2rem;
+            }
+
+            .mobile-toggle {
+                display: flex;
+            }
+
+            .hero-title {
+                font-size: 2.5rem;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+                width: 100%;
+                max-width: 300px;
+            }
+
+            .stats-row {
+                gap: 2rem;
+            }
+
+            section {
+                padding: 12rem 1.5rem 3rem; /* Aumentado para compensar doble header en móvil */
+            }
+
+            .community-grid {
+                grid-template-columns: 1fr;
+            }
+
+            /* Featured book responsive */
+            .featured-book .book-card {
+                flex-direction: column;
+            }
+
+            .featured-book .book-cover {
+                width: 100%;
+                min-width: auto;
+                height: 220px;
+                font-size: 4rem;
+            }
+
+            .featured-book .book-info {
+                padding: 1.5rem;
+            }
+
+            .featured-book .book-title {
+                font-size: 1.3rem;
+            }
+
+            .books-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--unl-fondo);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--unl-verde);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--unl-rojo);
+        }
+    </style>

@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Leyenda de la Virgen del Rosario - Tumianuma</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Lora', serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #e8dcc8;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Pantalla de inicio */
+        .start-screen {
+            text-align: center;
+            padding: 60px 20px;
+            animation: fadeIn 2s ease-in;
+        }
+
+        .title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5em;
+            color: #d4af37;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            color: #b8a88a;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        .rosary-icon {
+            font-size: 4em;
+            margin: 20px 0;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .start-btn {
+            background: linear-gradient(45deg, #d4af37, #f4d03f);
+            border: none;
+            padding: 18px 50px;
+            font-size: 1.3em;
+            font-family: 'Cinzel', serif;
+            color: #1a1a2e;
+            cursor: pointer;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 25px rgba(212, 175, 55, 0.6);
+        }
+
+        /* Área de juego */
+        .game-area {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+        }
+
+        .scene-display {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            min-height: 300px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scene-display::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        .scene-image {
+            font-size: 5em;
+            text-align: center;
+            margin-bottom: 20px;
+            animation: fadeIn 1s ease-in;
+        }
+
+        .scene-text {
+            font-size: 1.15em;
+            line-height: 1.8;
+            text-align: justify;
+            position: relative;
+            z-index: 1;
+        }
+
+        .scene-text p {
+            margin-bottom: 15px;
+        }
+
+        .highlight {
+            color: #d4af37;
+            font-weight: 600;
+        }
+
+        /* Opciones */
+        .choices-container {
+            display: grid;
+            gap: 12px;
+            margin-top: auto;
+        }
+
+        .choice-btn {
+            background: rgba(212, 175, 55, 0.15);
+            border: 2px solid rgba(212, 175, 55, 0.4);
+            color: #e8dcc8;
+            padding: 18px 25px;
+            font-size: 1.05em;
+            font-family: 'Lora', serif;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .choice-btn:hover {
+            background: rgba(212, 175, 55, 0.3);
+            border-color: #d4af37;
+            transform: translateX(10px);
+        }
+
+        .choice-btn::before {
+            content: '➤';
+            margin-right: 10px;
+            color: #d4af37;
+        }
+
+        /* Barra de progreso */
+        .progress-bar {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            height: 8px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #d4af37, #f4d03f);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+            color: #b8a88a;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Minijuego: Construcción de la Capilla */
+        .minigame-container {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .minigame-title {
+            font-family: 'Cinzel', serif;
+            color: #d4af37;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+        }
+
+        .building-area {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            max-width: 400px;
+            margin: 20px auto;
+        }
+
+        .material-slot {
+            background: rgba(139, 90, 43, 0.3);
+            border: 2px dashed rgba(212, 175, 55, 0.5);
+            border-radius: 10px;
+            padding: 20px;
+            font-size: 2em;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .material-slot:hover {
+            background: rgba(139, 90, 43, 0.5);
+            transform: scale(1.05);
+        }
+
+        .material-slot.filled {
+            border-style: solid;
+            border-color: #d4af37;
+            background: rgba(212, 175, 55, 0.2);
+        }
+
+        .materials-bank {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .material-item {
+            background: rgba(212, 175, 55, 0.2);
+            border: 2px solid #d4af37;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 2em;
+            cursor: grab;
+            transition: all 0.3s;
+            user-select: none;
+        }
+
+        .material-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
+        }
+
+        .material-item.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+        }
+
+        /* Minijuego: Fiesta de la Virgen */
+        .dance-game {
+            display: none;
+            text-align: center;
+        }
+
+        .dance-area {
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 15px;
+            padding: 40px;
+            margin: 20px 0;
+            position: relative;
+            min-height: 200px;
+        }
+
+        .dance-instruction {
+            font-size: 1.3em;
+            color: #d4af37;
+            margin-bottom: 20px;
+        }
+
+        .dance-keys {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .dance-key {
+            width: 60px;
+            height: 60px;
+            border: 3px solid #d4af37;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #d4af37;
+            cursor: pointer;
+            transition: all 0.1s;
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        .dance-key.active {
+            background: rgba(212, 175, 55, 0.5);
+            transform: scale(0.95);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+        }
+
+        .dance-key.hit {
+            background: #4CAF50;
+            border-color: #4CAF50;
+            color: white;
+            animation: pulse 0.3s;
+        }
+
+        .dance-key.miss {
+            background: #f44336;
+            border-color: #f44336;
+            color: white;
+            animation: shake 0.3s;
+        }
+
+        /* Pantalla final */
+        .end-screen {
+            display: none;
+            text-align: center;
+            padding: 60px 20px;
+            animation: fadeIn 2s ease-in;
+        }
+
+        .end-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.2em;
+            color: #d4af37;
+            margin-bottom: 20px;
+        }
+
+        .moraleja {
+            background: rgba(212, 175, 55, 0.1);
+            border-left: 4px solid #d4af37;
+            padding: 25px;
+            margin: 30px 0;
+            font-style: italic;
+            font-size: 1.1em;
+            line-height: 1.8;
+            text-align: left;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .score-display {
+            font-size: 1.5em;
+            color: #d4af37;
+            margin: 20px 0;
+        }
+
+        .restart-btn {
+            background: transparent;
+            border: 2px solid #d4af37;
+            color: #d4af37;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            font-family: 'Cinzel', serif;
+            cursor: pointer;
+            border-radius: 50px;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .restart-btn:hover {
+            background: rgba(212, 175, 55, 0.2);
+            transform: translateY(-3px);
+        }
+
+        /* Partículas de fe */
+        .faith-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(212, 175, 55, 0.6);
+            border-radius: 50%;
+            animation: float-up 10s infinite linear;
+        }
+
+        /* Animaciones */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+
+        @keyframes float-up {
+            from { transform: translateY(100vh) translateX(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            to { transform: translateY(-100vh) translateX(50px); opacity: 0; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .typewriter {
+            overflow: hidden;
+            border-right: 2px solid #d4af37;
+            white-space: nowrap;
+            animation: typing 3s steps(40, end), blink-caret 0.75s step-end infinite;
+            max-width: 100%;
+            white-space: normal;
+        }
+
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        @keyframes blink-caret {
+            from, to { border-color: transparent; }
+            50% { border-color: #d4af37; }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .title { font-size: 1.8em; }
+            .scene-text { font-size: 1em; }
+            .building-area { grid-template-columns: repeat(2, 1fr); }
+            .dance-key { width: 50px; height: 50px; font-size: 1.2em; }
+        }
+
+        /* Efecto de luz divina */
+        .divine-light {
+            position: absolute;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.3) 0%, transparent 70%);
+            animation: glow 3s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes glow {
+            0%, 100% { opacity: 0.5; transform: translateX(-50%) scale(1); }
+            50% { opacity: 1; transform: translateX(-50%) scale(1.2); }
+        }
+
+        .hidden { display: none !important; }
+    </style>
+<base target="_blank">
+</head>
+<body>
+
+    <div class="faith-particles" id="particles"></div>
+
+    <div class="game-container">
+        <!-- Pantalla de Inicio -->
+        <div class="start-screen" id="startScreen">
+            <div class="rosary-icon">📿</div>
+            <h1 class="title">La Leyenda de la<br>Virgen del Rosario</h1>
+            <p class="subtitle">Patrona de Tumianuma</p>
+            <p style="color: #8a7f6b; max-width: 600px; margin: 0 auto 30px; line-height: 1.6;">
+                Un viaje interactivo a través de la fe, la tradición y el milagro que unió a un pueblo. 
+                Descubre cómo la Virgen apareció en las aguas del río Piscobamba y transformó para siempre la historia de Tumianuma.
+            </p>
+            <div style="margin: 30px 0; color: #6b5d4d; font-size: 0.9em;">
+                <p>🎮 Juego de aventura narrativa con minijuegos</p>
+                <p>🏗️ Construye la capilla con la comunidad</p>
+                <p>💃 Celebra la fiesta del 15 de agosto</p>
+            </div>
+            <button class="start-btn" onclick="startGame()">Comenzar la Leyenda</button>
+            <p style="margin-top: 20px; color: #6b5d4d; font-size: 0.8em;">
+                Basado en el proyecto de vinculación social<br>
+                Universidad Nacional de Loja - Pedagogía de las Ciencias Experimentales Informática
+            </p>
+        </div>
+
+        <!-- Área de Juego Principal -->
+        <div class="game-area" id="gameArea">
+            <div class="stats">
+                <div class="stat-item">📿 Fe: <span id="faithStat">0</span>%</div>
+                <div class="stat-item">🏘️ Comunidad: <span id="communityStat">0</span>%</div>
+                <div class="stat-item">⭐ Capítulo: <span id="chapterStat">1</span>/5</div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+
+            <div class="scene-display" id="sceneDisplay">
+                <div class="divine-light" id="divineLight" style="display: none;"></div>
+                <div class="scene-image" id="sceneImage">🏔️</div>
+                <div class="scene-text" id="sceneText"></div>
+            </div>
+
+            <div class="choices-container" id="choicesContainer"></div>
+        </div>
+
+        <!-- Minijuego: Construcción -->
+        <div class="minigame-container" id="buildGame">
+            <div class="minigame-title">🏗️ Construyamos la Capilla</div>
+            <p style="margin-bottom: 20px;">Arrastra los materiales al lugar correcto para construir la capilla de la Virgen.</p>
+            
+            <div class="materials-bank" id="materialsBank">
+                <div class="material-item" draggable="true" data-material="wood">🪵</div>
+                <div class="material-item" draggable="true" data-material="mud">🧱</div>
+                <div class="material-item" draggable="true" data-material="cane">🎋</div>
+                <div class="material-item" draggable="true" data-material="faith">🙏</div>
+            </div>
+
+            <div class="building-area" id="buildingArea">
+                <div class="material-slot" data-accept="wood" title="Madera"></div>
+                <div class="material-slot" data-accept="mud" title="Barro"></div>
+                <div class="material-slot" data-accept="cane" title="Caña"></div>
+                <div class="material-slot" data-accept="faith" title="Fe"></div>
+            </div>
+
+            <div style="margin-top: 20px;">
+                <p id="buildMessage">¡Coloca todos los materiales para continuar!</p>
+                <button class="start-btn hidden" id="continueBuildBtn" onclick="finishBuildGame()" style="margin-top: 15px;">Continuar</button>
+            </div>
+        </div>
+
+        <!-- Minijuego: Danza -->
+        <div class="minigame-container" id="danceGame">
+            <div class="minigame-title">💃 La Fiesta de la Virgen</div>
+            <p>¡Presiona las teclas en el orden correcto para bailar en honor a la Virgen!</p>
+            
+            <div class="dance-area">
+                <div class="dance-instruction" id="danceInstruction">Prepara tus pasos...</div>
+                <div class="dance-keys" id="danceKeys">
+                    <div class="dance-key" data-key="Q">Q</div>
+                    <div class="dance-key" data-key="W">W</div>
+                    <div class="dance-key" data-key="E">E</div>
+                    <div class="dance-key" data-key="R">R</div>
+                </div>
+                <div style="margin-top: 20px; font-size: 1.2em;">
+                    Puntuación: <span id="danceScore" style="color: #d4af37; font-weight: bold;">0</span>
+                </div>
+            </div>
+            <button class="start-btn hidden" id="continueDanceBtn" onclick="finishDanceGame()" style="margin-top: 20px;">Continuar</button>
+        </div>
+
+        <!-- Pantalla Final -->
+        <div class="end-screen" id="endScreen">
+            <div class="rosary-icon" style="font-size: 5em;">📿</div>
+            <h2 class="end-title">¡La Leyenda Vive!</h2>
+            <div class="score-display">
+                Fe alcanzada: <span id="finalFaith">0</span>% | 
+                Unión comunitaria: <span id="finalCommunity">0</span>%
+            </div>
+            <div class="moraleja">
+                <p style="font-family: 'Cinzel', serif; color: #d4af37; margin-bottom: 10px; font-style: normal;">Moraleja:</p>
+                "A veces, entre la furia de la naturaleza y la sencillez de la vida, florecen los milagros que unen a un pueblo. No importa cuánto se tenga, sino cuánto amor y fe se pone en lo que se construye con el alma."
+            </div>
+            <p style="line-height: 1.8; max-width: 600px; margin: 0 auto; color: #b8a88a;">
+                La Virgencita que un día apareció en las aguas del río Piscobamba 
+                sigue para siempre en el alma de su gente. Y aunque los tiempos cambian, 
+                el corazón del pueblo sigue siendo el mismo: lleno de fe, de tradición, 
+                y del amor profundo por la Virgen del Rosario.
+            </p>
+            <button class="restart-btn" onclick="location.reload()">Volver a Jugar</button>
+        </div>
+    </div>
+
+    <script>
+        // Estado del juego
+        const gameState = {
+            currentScene: 0,
+            faith: 10,
+            community: 10,
+            chapter: 1,
+            materialsPlaced: 0,
+            danceScore: 0,
+            danceSequence: [],
+            playerSequence: [],
+            gameActive: false
+        };
+
+        // Escenas del juego
+        const scenes = [
+            {
+                id: 0,
+                image: "🏔️",
+                text: `<p>En tiempos antiguos, cuando el barrio de <span class="highlight">Tumianuma</span> era apenas un conjunto de casitas de paja entre piñones y montes, vivía una comunidad humilde y llena de fe.</p>
+                       <p>Las personas compartían caminos de tierra, casas de bareque, mecheros para alumbrar las noches, y una <span class="highlight">fe profunda</span> que se transmitía de generación en generación.</p>
+                       <p>Eres un joven habitante de Tumianuma. Ha comenzado una mañana como cualquier otra, pero el destino tiene algo extraordinario preparado...</p>`,
+                choices: [
+                    { text: "Salir a caminar por el río Piscobamba", next: 1, faith: 5, community: 0 },
+                    { text: "Quedarse en casa a rezar el rosario", next: 2, faith: 10, community: 0 }
+                ]
+            },
+            {
+                id: 1,
+                image: "🌊",
+                text: `<p>Caminas por la orilla del <span class="highlight">río Piscobamba</span>. El agua fluye con fuerza inusual hoy. De repente, escuchas un estruendo: ¡el río ha crecido con una fuerza descomunal!</p>
+                       <p>El agua baja furiosa, arrastrando piedras, ramas y todo lo que encuentra a su paso. Te refugias en lo alto, esperando que la creciente pase.</p>
+                       <p>Cuando la corriente comienza a calmarse, entre las riveras mojadas y los restos que ha dejado la creciente, allá en el sector de <span class="highlight">Guacarrumba</span>, ves algo brillante...</p>`,
+                choices: [
+                    { text: "Acercarse a investigar lo que brilla entre las piedras", next: 3, faith: 15, community: 5 },
+                    { text: "Esperar a que lleguen más vecinos antes de acercarse", next: 4, faith: 5, community: 10 }
+                ]
+            },
+            {
+                id: 2,
+                image: "📿",
+                text: `<p>Estás en tu humilde casa de bareque, rezando el rosario con devoción. De repente, sientes una llamada interior, una sensación extraña que te impulsa a salir.</p>
+                       <p>Te diriges al río Piscobamba, guiado por una fuerza que no puedes explicar. Al llegar, descubres que el río ha crecido descomunalmente y ahora, en la orilla, algo extraño ha aparecido...</p>`,
+                choices: [
+                    { text: "Examinar el objeto con reverencia", next: 3, faith: 20, community: 0 },
+                    { text: "Llamar a los vecinos para que vean el hallazgo", next: 4, faith: 10, community: 10 }
+                ]
+            },
+            {
+                id: 3,
+                image: "👑",
+                text: `<p>¡Es una imagen pequeña pero hermosa! Es <span class="highlight">la Virgen del Rosario</span>, que ha aparecido milagrosamente en las aguas del río.</p>
+                       <p>La gente del lugar queda conmovida. Se dice que su hallazgo no es casual, sino un <span class="highlight">llamado divino</span> para el pueblo de Tumianuma.</p>
+                       <p>Entonces aparece un hombre sabio y devoto, conocido como <span class="highlight">el Espíritu</span>. Él se acerca a una casa y pide una sábana, diciendo que es para recoger y traer con dignidad a la Virgen.</p>`,
+                choices: [
+                    { text: "Ofrecer tu sábana para envolver a la Virgen", next: 5, faith: 15, community: 5 },
+                    { text: "Ayudar al Espíritu a transportar la imagen", next: 5, faith: 10, community: 10 }
+                ]
+            },
+            {
+                id: 4,
+                image: "👥",
+                text: `<p>Llegan los vecinos de Tumianuma, todos conmovidos por el hallazgo. La imagen de <span class="highlight">la Virgen del Rosario</span> ha aparecido en las aguas del río, y nadie duda de su carácter milagroso.</p>
+                       <p>El Espíritu, hombre sabio y devoto, pide una sábana para recogerla con dignidad. Los pobladores se reúnen, unidos por una sola causa: darle un hogar digno a la Virgen que el río les ha entregado.</p>`,
+                choices: [
+                    { text: "Prestar tu casa para guardar a la Virgen temporalmente", next: 5, faith: 10, community: 15 },
+                    { text: "Buscar un lugar más adecuado en el barrio", next: 5, faith: 5, community: 10 }
+                ]
+            },
+            {
+                id: 5,
+                image: "🏠",
+                text: `<p>Con la sábana, envuelven a la Virgen y la llevan hasta una humilde casa de familia, donde es recibida con <span class="highlight">respeto y devoción</span>.</p>
+                       <p>Desde ese momento, la Virgen comienza a formar parte de la vida de Tumianuma. La gente, conmovida por su presencia, empieza a reunirse con un solo objetivo: <span class="highlight">construirle una capilla</span>.</p>
+                       <p>No tenían mucho, pero sí abundaban en fe. La comunidad decide unirse para levantar un lugar sagrado.</p>`,
+                choices: [
+                    { text: "Ir al río a buscar palitos y madera", next: 6, faith: 10, community: 10, action: "build" },
+                    { text: "Organizar a los vecinos para la construcción", next: 6, faith: 5, community: 15, action: "build" }
+                ]
+            },
+            {
+                id: 6,
+                image: "🏗️",
+                text: `<p>¡Es hora de construir! La comunidad se une: van al río a traer palitos y madera, y entre todos comienzan a levantar la pequeña capilla.</p>
+                       <p>Barro, caña, sudor y esperanza se mezclan en esa construcción hecha con el <span class="highlight">alma del pueblo</span>.</p>
+                       <p>Participa en la construcción colocando los materiales necesarios...</p>`,
+                choices: [],
+                minigame: "build"
+            },
+            {
+                id: 7,
+                image: "⛪",
+                text: `<p>¡La capilla se alza! Fue allí que empezó también la tradición de la fiesta del <span class="highlight">15 de agosto</span>, día en que, hasta hoy, se honra con amor a la Virgen del Rosario.</p>
+                       <p>La devoción fue creciendo con los años. Cada agosto, el barrio se viste de fe, música, incienso y oración.</p>
+                       <p>La Virgen fue colocada con mucho cuidado en un cuartito especial, donde se le prendían velas y se le rezaba con devoción.</p>`,
+                choices: [
+                    { text: "Encender una vela en honor a la Virgen", next: 8, faith: 15, community: 5 },
+                    { text: "Preparar incienso para la celebración", next: 8, faith: 10, community: 10 }
+                ]
+            },
+            {
+                id: 8,
+                image: "🎆",
+                text: `<p>Más adelante, se construyó la capilla de Debek, hecha de palo y barro. Allí fue instalada la Virgen junto a San José, en un cuarto que pertenecía a <span class="highlight">Hipólito Retete</span>, un devoto vecino que prestó su espacio.</p>
+                       <p>Allí se continuarían celebrando las fiestas. Quienes vivieron esos tiempos recuerdan con nostalgia las celebraciones.</p>
+                       <p>Era un momento sagrado y festivo, en el que niños, adultos y ancianos rendían homenaje a su <span class="highlight">Madre Protectora</span>.</p>`,
+                choices: [
+                    { text: "Bailar con trajes típicos en la fiesta", next: 9, faith: 10, community: 10, action: "dance" },
+                    { text: "Cantar alabanzas a la Virgen", next: 9, faith: 15, community: 5 }
+                ]
+            },
+            {
+                id: 9,
+                image: "💃",
+                text: `<p>¡Es la noche de la fiesta! Se quema incienso, se ilumina con velas, y toda la comunidad se reúne a celebrar con alegría.</p>
+                       <p>Recuerdas cuando eras niño y bailabas con <span class="highlight">Zoila Rojas</span>, con trajes típicos, durante la fiesta. Los adultos miraban con cariño, y el incienso llenaba el aire de aromas sagrados.</p>
+                       <p>¡Demuestra tu devoción bailando en honor a la Virgen!</p>`,
+                choices: [],
+                minigame: "dance"
+            },
+            {
+                id: 10,
+                image: "🌟",
+                text: `<p>Una devoción que no se ha apagado, que cada año se renueva con más fuerza cada <span class="highlight">15 de agosto</span>.</p>
+                       <p>La Virgencita que un día apareció en las aguas del río Piscobamba para quedarse para siempre en el alma de su gente.</p>
+                       <p>Y aunque los tiempos cambian, el corazón del pueblo sigue siendo el mismo: lleno de <span class="highlight">fe, de tradición, y del amor profundo</span> por esa Virgencita que un día apareció en las aguas del río Piscobamba.</p>`,
+                choices: [
+                    { text: "Contar la leyenda a las nuevas generaciones", next: 11, faith: 20, community: 20 },
+                    { text: "Prometer mantener viva la tradición", next: 11, faith: 25, community: 15 }
+                ]
+            },
+            {
+                id: 11,
+                image: "📿",
+                text: `<p>Has completado el viaje de la leyenda. La Virgen del Rosario sigue siendo la <span class="highlight">Patrona de Tumianuma</span>, y su historia sigue viva en cada corazón que la recuerda.</p>
+                       <p>La fe que construyó una capilla de barro y caña sigue construyendo puentes entre generaciones, uniendo a este pueblo humilde pero eternamente bendecido.</p>`,
+                choices: [],
+                ending: true
+            }
+        ];
+
+        // Crear partículas
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 10 + 's';
+                particle.style.animationDuration = (8 + Math.random() * 6) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // Iniciar juego
+        function startGame() {
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('gameArea').style.display = 'flex';
+            gameState.gameActive = true;
+            showScene(0);
+            createParticles();
+        }
+
+        // Mostrar escena
+        function showScene(sceneId) {
+            const scene = scenes.find(s => s.id === sceneId);
+            if (!scene) return;
+
+            gameState.currentScene = sceneId;
+            
+            // Actualizar progreso
+            const progress = ((sceneId + 1) / scenes.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('chapterStat').textContent = Math.min(gameState.chapter, 5);
+
+            // Mostrar contenido
+            document.getElementById('sceneImage').textContent = scene.image;
+            document.getElementById('sceneText').innerHTML = scene.text;
+
+            // Efecto de luz divina en escenas importantes
+            const divineLight = document.getElementById('divineLight');
+            if (sceneId === 3 || sceneId === 10) {
+                divineLight.style.display = 'block';
+            } else {
+                divineLight.style.display = 'none';
+            }
+
+            // Configurar opciones o minijuego
+            const choicesContainer = document.getElementById('choicesContainer');
+            choicesContainer.innerHTML = '';
+
+            if (scene.minigame === "build") {
+                setTimeout(() => startBuildGame(), 2000);
+            } else if (scene.minigame === "dance") {
+                setTimeout(() => startDanceGame(), 2000);
+            } else if (scene.ending) {
+                setTimeout(() => showEnding(), 3000);
+            } else {
+                scene.choices.forEach(choice => {
+                    const btn = document.createElement('button');
+                    btn.className = 'choice-btn';
+                    btn.textContent = choice.text;
+                    btn.onclick = () => makeChoice(choice);
+                    choicesContainer.appendChild(btn);
+                });
+            }
+
+            // Incrementar capítulo
+            if (sceneId > 0 && sceneId % 2 === 0) {
+                gameState.chapter++;
+            }
+        }
+
+        // Hacer elección
+        function makeChoice(choice) {
+            // Actualizar estadísticas
+            gameState.faith = Math.min(100, gameState.faith + choice.faith);
+            gameState.community = Math.min(100, gameState.community + choice.community);
+            
+            document.getElementById('faithStat').textContent = gameState.faith;
+            document.getElementById('communityStat').textContent = gameState.community;
+
+            // Verificar si hay acción especial
+            if (choice.action === "build") {
+                showScene(choice.next);
+            } else if (choice.action === "dance") {
+                showScene(choice.next);
+            } else {
+                showScene(choice.next);
+            }
+        }
+
+        // Minijuego: Construcción
+        function startBuildGame() {
+            document.getElementById('gameArea').style.display = 'none';
+            document.getElementById('buildGame').style.display = 'block';
+            gameState.materialsPlaced = 0;
+            
+            // Resetear slots
+            document.querySelectorAll('.material-slot').forEach(slot => {
+                slot.textContent = '';
+                slot.classList.remove('filled');
+            });
+            
+            document.getElementById('buildMessage').textContent = '¡Coloca todos los materiales para continuar!';
+            document.getElementById('continueBuildBtn').classList.add('hidden');
+        }
+
+        // Drag and drop para construcción
+        let draggedElement = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const materialsBank = document.getElementById('materialsBank');
+            const buildingArea = document.getElementById('buildingArea');
+
+            if (materialsBank) {
+                materialsBank.addEventListener('dragstart', (e) => {
+                    if (e.target.classList.contains('material-item')) {
+                        draggedElement = e.target;
+                        e.target.classList.add('dragging');
+                    }
+                });
+
+                materialsBank.addEventListener('dragend', (e) => {
+                    if (e.target.classList.contains('material-item')) {
+                        e.target.classList.remove('dragging');
+                    }
+                });
+            }
+
+            if (buildingArea) {
+                buildingArea.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                });
+
+                buildingArea.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    const slot = e.target.closest('.material-slot');
+                    if (slot && draggedElement) {
+                        const material = draggedElement.getAttribute('data-material');
+                        const accept = slot.getAttribute('data-accept');
+                        
+                        if (material === accept && !slot.classList.contains('filled')) {
+                            slot.textContent = draggedElement.textContent;
+                            slot.classList.add('filled');
+                            gameState.materialsPlaced++;
+                            
+                            // Animación de éxito
+                            slot.style.animation = 'pulse 0.5s';
+                            setTimeout(() => slot.style.animation = '', 500);
+                            
+                            if (gameState.materialsPlaced >= 4) {
+                                document.getElementById('buildMessage').textContent = '¡Capilla construida con éxito! La comunidad celebra.';
+                                document.getElementById('buildMessage').style.color = '#4CAF50';
+                                document.getElementById('continueBuildBtn').classList.remove('hidden');
+                                gameState.faith = Math.min(100, gameState.faith + 20);
+                                gameState.community = Math.min(100, gameState.community + 15);
+                                updateStats();
+                            }
+                        }
+                    }
+                });
+            }
+        });
+
+        function finishBuildGame() {
+            document.getElementById('buildGame').style.display = 'none';
+            document.getElementById('gameArea').style.display = 'flex';
+            showScene(7);
+        }
+
+        // Minijuego: Danza
+        let danceInterval;
+        let currentDanceIndex = 0;
+        const danceKeys = ['Q', 'W', 'E', 'R'];
+
+        function startDanceGame() {
+            document.getElementById('gameArea').style.display = 'none';
+            document.getElementById('danceGame').style.display = 'block';
+            gameState.danceScore = 0;
+            currentDanceIndex = 0;
+            document.getElementById('danceScore').textContent = '0';
+            document.getElementById('continueDanceBtn').classList.add('hidden');
+            
+            generateDanceSequence();
+        }
+
+        function generateDanceSequence() {
+            gameState.danceSequence = [];
+            for (let i = 0; i < 8; i++) {
+                gameState.danceSequence.push(danceKeys[Math.floor(Math.random() * danceKeys.length)]);
+            }
+            showNextDanceKey();
+        }
+
+        function showNextDanceKey() {
+            if (currentDanceIndex >= gameState.danceSequence.length) {
+                document.getElementById('danceInstruction').textContent = '¡Baile completo! ¡La Virgen sonríe!';
+                document.getElementById('danceInstruction').style.color = '#4CAF50';
+                document.getElementById('continueDanceBtn').classList.remove('hidden');
+                gameState.faith = Math.min(100, gameState.faith + 15);
+                gameState.community = Math.min(100, gameState.community + 10);
+                updateStats();
+                return;
+            }
+
+            const key = gameState.danceSequence[currentDanceIndex];
+            document.getElementById('danceInstruction').textContent = `¡Presiona: ${key}!`;
+            
+            // Resaltar tecla
+            document.querySelectorAll('.dance-key').forEach(k => {
+                k.classList.remove('active');
+                if (k.getAttribute('data-key') === key) {
+                    k.classList.add('active');
+                }
+            });
+        }
+
+        // Eventos de teclado para danza
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('danceGame').style.display !== 'block') return;
+            
+            const key = e.key.toUpperCase();
+            const danceKeyElement = document.querySelector(`.dance-key[data-key="${key}"]`);
+            
+            if (danceKeyElement) {
+                const expectedKey = gameState.danceSequence[currentDanceIndex];
+                
+                if (key === expectedKey) {
+                    danceKeyElement.classList.add('hit');
+                    setTimeout(() => danceKeyElement.classList.remove('hit'), 300);
+                    gameState.danceScore += 10;
+                    document.getElementById('danceScore').textContent = gameState.danceScore;
+                    currentDanceIndex++;
+                    showNextDanceKey();
+                } else {
+                    danceKeyElement.classList.add('miss');
+                    setTimeout(() => danceKeyElement.classList.remove('miss'), 300);
+                    document.getElementById('danceInstruction').textContent = '¡Sigue el ritmo! Intenta de nuevo.';
+                }
+            }
+        });
+
+        // Click en teclas de danza (para móvil)
+        document.addEventListener('click', (e) => {
+            if (document.getElementById('danceGame').style.display !== 'block') return;
+            
+            const danceKey = e.target.closest('.dance-key');
+            if (danceKey) {
+                const key = danceKey.getAttribute('data-key');
+                const expectedKey = gameState.danceSequence[currentDanceIndex];
+                
+                if (key === expectedKey) {
+                    danceKey.classList.add('hit');
+                    setTimeout(() => danceKey.classList.remove('hit'), 300);
+                    gameState.danceScore += 10;
+                    document.getElementById('danceScore').textContent = gameState.danceScore;
+                    currentDanceIndex++;
+                    showNextDanceKey();
+                } else {
+                    danceKey.classList.add('miss');
+                    setTimeout(() => danceKey.classList.remove('miss'), 300);
+                }
+            }
+        });
+
+        function finishDanceGame() {
+            document.getElementById('danceGame').style.display = 'none';
+            document.getElementById('gameArea').style.display = 'flex';
+            showScene(10);
+        }
+
+        function updateStats() {
+            document.getElementById('faithStat').textContent = gameState.faith;
+            document.getElementById('communityStat').textContent = gameState.community;
+        }
+
+        function showEnding() {
+            document.getElementById('gameArea').style.display = 'none';
+            document.getElementById('endScreen').style.display = 'block';
+            document.getElementById('finalFaith').textContent = gameState.faith;
+            document.getElementById('finalCommunity').textContent = gameState.community;
+        }
+
+        // Inicializar
+        createParticles();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Caballero y las Espuelas de Oro</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a0a;
+            color: #e0d0b0;
+            font-family: 'Crimson Text', serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #0a0a0a;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 2s;
+        }
+
+        .intro-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .intro-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.5rem;
+            color: #d4a853;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(212, 168, 83, 0.3);
+            animation: glow 3s ease-in-out infinite;
+        }
+
+        .intro-subtitle {
+            font-size: 1.2rem;
+            color: #8a7a5a;
+            margin-bottom: 40px;
+        }
+
+        .start-btn {
+            padding: 15px 40px;
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            color: #d4a853;
+            background: transparent;
+            border: 2px solid #d4a853;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .start-btn:hover {
+            background: #d4a853;
+            color: #0a0a0a;
+            box-shadow: 0 0 30px rgba(212, 168, 83, 0.5);
+        }
+
+        .game-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            display: none;
+        }
+
+        .game-container.active {
+            display: block;
+        }
+
+        .chapter {
+            display: none;
+            animation: fadeIn 1.5s ease-in;
+        }
+
+        .chapter.active {
+            display: block;
+        }
+
+        .chapter-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.8rem;
+            color: #d4a853;
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 0 0 15px rgba(212, 168, 83, 0.2);
+        }
+
+        .scene-image {
+            width: 100%;
+            height: 250px;
+            background: #1a1510;
+            border: 1px solid #3a3020;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scene-text {
+            font-size: 1.15rem;
+            line-height: 1.8;
+            text-align: justify;
+            margin-bottom: 30px;
+            color: #c0b090;
+        }
+
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .choice-btn {
+            padding: 14px 25px;
+            font-family: 'Crimson Text', serif;
+            font-size: 1.05rem;
+            color: #c0b090;
+            background: #1a1510;
+            border: 1px solid #4a3a2a;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            border-radius: 4px;
+        }
+
+        .choice-btn:hover {
+            background: #2a2015;
+            border-color: #d4a853;
+            color: #d4a853;
+            transform: translateX(5px);
+        }
+
+        .choice-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .inventory {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #1a1510;
+            border: 1px solid #4a3a2a;
+            border-radius: 8px;
+            padding: 15px;
+            min-width: 180px;
+            z-index: 100;
+        }
+
+        .inventory h3 {
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            color: #d4a853;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .inventory-item {
+            font-size: 0.9rem;
+            color: #8a7a5a;
+            margin: 5px 0;
+            padding: 3px 0;
+            border-bottom: 1px solid #2a2015;
+        }
+
+        .inventory-item.gold {
+            color: #d4a853;
+        }
+
+        .inventory-item.faith {
+            color: #a0c0e0;
+        }
+
+        .stats {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: #1a1510;
+            border: 1px solid #4a3a2a;
+            border-radius: 8px;
+            padding: 15px;
+            min-width: 180px;
+            z-index: 100;
+        }
+
+        .stats h3 {
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            color: #d4a853;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .stat-bar {
+            margin: 8px 0;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #8a7a5a;
+            margin-bottom: 3px;
+        }
+
+        .stat-value {
+            height: 8px;
+            background: #2a2015;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .stat-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s;
+        }
+
+        .stat-fill.vanity { background: #d4a853; }
+        .stat-fill.fear { background: #c04040; }
+        .stat-fill.faith { background: #6080a0; }
+        .stat-fill.gold { background: #d4a853; }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #d4a853;
+            border-radius: 50%;
+            animation: float 10s infinite;
+            opacity: 0.6;
+        }
+
+        .sparks {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .spark {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #ff6600;
+            border-radius: 50%;
+            animation: spark 0.5s ease-out forwards;
+        }
+
+        .knight-silhouette {
+            width: 80px;
+            height: 120px;
+            position: relative;
+        }
+
+        .knight-body {
+            width: 40px;
+            height: 70px;
+            background: #000;
+            position: absolute;
+            left: 20px;
+            top: 30px;
+            border-radius: 5px 5px 0 0;
+        }
+
+        .knight-head {
+            width: 25px;
+            height: 25px;
+            background: #000;
+            border-radius: 50%;
+            position: absolute;
+            left: 27px;
+            top: 5px;
+        }
+
+        .knight-spur {
+            width: 15px;
+            height: 8px;
+            background: #d4a853;
+            position: absolute;
+            left: 50px;
+            bottom: 15px;
+            border-radius: 2px;
+            animation: spurGlow 1s ease-in-out infinite;
+        }
+
+        .knight-spur::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: #d4a853;
+            position: absolute;
+            right: -6px;
+            top: 0;
+            border-radius: 50%;
+            animation: spurGlow 1s ease-in-out infinite;
+        }
+
+        .house-scene {
+            width: 200px;
+            height: 150px;
+            position: relative;
+        }
+
+        .house-body {
+            width: 160px;
+            height: 100px;
+            background: #2a2015;
+            position: absolute;
+            left: 20px;
+            top: 40px;
+            border: 2px solid #4a3a2a;
+        }
+
+        .house-roof {
+            width: 0;
+            height: 0;
+            border-left: 90px solid transparent;
+            border-right: 90px solid transparent;
+            border-bottom: 50px solid #3a3020;
+            position: absolute;
+            left: 10px;
+            top: 0;
+        }
+
+        .house-door {
+            width: 30px;
+            height: 50px;
+            background: #1a1510;
+            position: absolute;
+            left: 85px;
+            top: 90px;
+            border: 1px solid #4a3a2a;
+        }
+
+        .house-window {
+            width: 25px;
+            height: 25px;
+            background: #ffaa00;
+            position: absolute;
+            left: 40px;
+            top: 60px;
+            border: 1px solid #4a3a2a;
+            animation: windowGlow 2s ease-in-out infinite;
+        }
+
+        .house-window.right {
+            left: 135px;
+        }
+
+        .women-scene {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: flex-end;
+        }
+
+        .woman {
+            width: 30px;
+            height: 60px;
+            background: #3a3020;
+            border-radius: 15px 15px 0 0;
+            position: relative;
+        }
+
+        .woman::before {
+            content: '';
+            width: 20px;
+            height: 20px;
+            background: #4a3a2a;
+            border-radius: 50%;
+            position: absolute;
+            top: -10px;
+            left: 5px;
+        }
+
+        .woman.dress1 { background: #5a4030; }
+        .woman.dress2 { background: #4a3050; }
+        .woman.dress3 { background: #305040; }
+        .woman.dress4 { background: #504030; }
+
+        .abyss-scene {
+            width: 200px;
+            height: 150px;
+            position: relative;
+            background: #0a0a0a;
+            border-radius: 50%;
+            overflow: hidden;
+        }
+
+        .abyss-hole {
+            width: 100px;
+            height: 100px;
+            background: #000;
+            border-radius: 50%;
+            position: absolute;
+            left: 50px;
+            top: 25px;
+            box-shadow: 0 0 30px #ff3300;
+            animation: abyssPulse 2s ease-in-out infinite;
+        }
+
+        .smoke {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #333;
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: smokeRise 3s ease-out infinite;
+        }
+
+        .ending-screen {
+            display: none;
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .ending-screen.active {
+            display: block;
+            animation: fadeIn 2s ease-in;
+        }
+
+        .ending-title {
+            font-family: 'Cinzel', serif;
+            font-size: 2.2rem;
+            color: #d4a853;
+            margin-bottom: 20px;
+        }
+
+        .ending-text {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            max-width: 600px;
+            margin: 0 auto 30px;
+            color: #c0b090;
+        }
+
+        .restart-btn {
+            padding: 12px 35px;
+            font-family: 'Cinzel', serif;
+            font-size: 1rem;
+            color: #d4a853;
+            background: transparent;
+            border: 2px solid #d4a853;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 20px;
+        }
+
+        .restart-btn:hover {
+            background: #d4a853;
+            color: #0a0a0a;
+        }
+
+        .dialogue-box {
+            background: #1a1510;
+            border: 1px solid #4a3a2a;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            font-style: italic;
+            color: #d4a853;
+            position: relative;
+        }
+
+        .dialogue-box::before {
+            content: '"';
+            font-size: 3rem;
+            color: #4a3a2a;
+            position: absolute;
+            top: -10px;
+            left: 10px;
+            font-family: serif;
+        }
+
+        .dialogue-speaker {
+            font-weight: bold;
+            color: #8a7a5a;
+            margin-bottom: 5px;
+            font-style: normal;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 20px rgba(212, 168, 83, 0.3); }
+            50% { text-shadow: 0 0 40px rgba(212, 168, 83, 0.6); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        @keyframes spurGlow {
+            0%, 100% { box-shadow: 0 0 5px #d4a853; }
+            50% { box-shadow: 0 0 15px #d4a853, 0 0 25px #d4a853; }
+        }
+
+        @keyframes windowGlow {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; box-shadow: 0 0 10px #ffaa00; }
+        }
+
+        @keyframes spark {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        @keyframes abyssPulse {
+            0%, 100% { box-shadow: 0 0 30px #ff3300; }
+            50% { box-shadow: 0 0 60px #ff3300, 0 0 100px #ff6600; }
+        }
+
+        @keyframes smokeRise {
+            0% { transform: translateY(0) scale(1); opacity: 0.5; }
+            100% { transform: translateY(-80px) scale(2); opacity: 0; }
+        }
+
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .flash {
+            animation: flash 0.3s ease-in-out;
+        }
+
+        @keyframes flash {
+            0%, 100% { background: #0a0a0a; }
+            50% { background: #ff3300; }
+        }
+
+        .typewriter {
+            overflow: hidden;
+            border-right: 2px solid #d4a853;
+            white-space: nowrap;
+            animation: typing 3s steps(40, end), blink-caret 0.75s step-end infinite;
+        }
+
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        @keyframes blink-caret {
+            from, to { border-color: transparent; }
+            50% { border-color: #d4a853; }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 3px;
+            background: #2a2015;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 200;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #d4a853;
+            transition: width 0.5s;
+            width: 0%;
+        }
+
+        .mini-game {
+            background: #1a1510;
+            border: 1px solid #4a3a2a;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .mini-game-title {
+            font-family: 'Cinzel', serif;
+            color: #d4a853;
+            margin-bottom: 15px;
+        }
+
+        .prayer-input {
+            padding: 10px 15px;
+            font-family: 'Crimson Text', serif;
+            font-size: 1rem;
+            background: #0a0a0a;
+            border: 1px solid #4a3a2a;
+            color: #c0b090;
+            width: 100%;
+            max-width: 400px;
+            margin: 10px auto;
+            text-align: center;
+        }
+
+        .prayer-input:focus {
+            outline: none;
+            border-color: #d4a853;
+        }
+
+        .prayer-btn {
+            padding: 10px 30px;
+            font-family: 'Cinzel', serif;
+            color: #d4a853;
+            background: transparent;
+            border: 1px solid #d4a853;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+
+        .prayer-btn:hover {
+            background: #d4a853;
+            color: #0a0a0a;
+        }
+
+        .hidden-text {
+            color: #2a2015;
+            transition: color 0.3s;
+        }
+
+        .hidden-text:hover {
+            color: #c0b090;
+        }
+
+        @media (max-width: 768px) {
+            .intro-title { font-size: 1.8rem; }
+            .chapter-title { font-size: 1.4rem; }
+            .scene-text { font-size: 1rem; }
+            .inventory, .stats {
+                position: relative;
+                top: auto;
+                right: auto;
+                left: auto;
+                margin: 10px 0;
+                width: 100%;
+            }
+            .game-container {
+                padding: 20px 10px;
+            }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="particles" id="particles"></div>
+
+    <!-- Pantalla de inicio -->
+    <div class="intro-screen" id="introScreen">
+        <h1 class="intro-title">El Caballero y las Espuelas de Oro</h1>
+        <p class="intro-subtitle">Una leyenda de Loja, Ecuador</p>
+        <button class="start-btn" onclick="startGame()">Comenzar Historia</button>
+    </div>
+
+    <!-- Contenedor del juego -->
+    <div class="game-container" id="gameContainer">
+        <!-- Estadísticas -->
+        <div class="stats" id="statsPanel">
+            <h3>Tu Estado</h3>
+            <div class="stat-bar">
+                <div class="stat-label">Vanidad</div>
+                <div class="stat-value"><div class="stat-fill vanity" id="vanityBar" style="width: 20%"></div></div>
+            </div>
+            <div class="stat-bar">
+                <div class="stat-label">Miedo</div>
+                <div class="stat-value"><div class="stat-fill fear" id="fearBar" style="width: 10%"></div></div>
+            </div>
+            <div class="stat-bar">
+                <div class="stat-label">Fe</div>
+                <div class="stat-value"><div class="stat-fill faith" id="faithBar" style="width: 30%"></div></div>
+            </div>
+            <div class="stat-bar">
+                <div class="stat-label">Oro</div>
+                <div class="stat-value"><div class="stat-fill gold" id="goldBar" style="width: 0%"></div></div>
+            </div>
+        </div>
+
+        <!-- Inventario -->
+        <div class="inventory" id="inventoryPanel">
+            <h3>Inventario</h3>
+            <div id="inventoryList">
+                <div class="inventory-item">Nada aún...</div>
+            </div>
+        </div>
+
+        <!-- Capítulo 1: La Llegada -->
+        <div class="chapter active" id="chapter1">
+            <h2 class="chapter-title">Capítulo I: La Feria de Septiembre</h2>
+            <div class="scene-image">
+                <div class="women-scene">
+                    <div class="woman dress1"></div>
+                    <div class="woman dress2"></div>
+                    <div class="woman dress3"></div>
+                    <div class="woman dress4"></div>
+                </div>
+            </div>
+            <p class="scene-text">
+                Durante la feria de septiembre en Loja, la ciudad se llena de visitantes. Entre ellas llegan cuatro jóvenes piuranas, hermosas y refinadas. Su elegancia despierta envidia entre las mujeres del pueblo, quienes les niegan hospedaje. Sin un lugar donde quedarse, las jóvenes deambulan por las calles empedradas de la ciudad, buscando refugio.
+            </p>
+            <div class="choices">
+                <button class="choice-btn" onclick="makeChoice(1, 'a')">
+                    Aceptar la oferta del hacendado lojano de quedarse en la hacienda abandonada
+                </button>
+                <button class="choice-btn" onclick="makeChoice(1, 'b')">
+                    Insistir en buscar hospedaje en el pueblo, ignorando la hostilidad
+                </button>
+                <button class="choice-btn" onclick="makeChoice(1, 'c')">
+                    Decidir volver a Piura, renunciando a la feria
+                </button>
+            </div>
+        </div>
+
+        <!-- Capítulo 2: La Hacienda -->
+        <div class="chapter" id="chapter2">
+            <h2 class="chapter-title">Capítulo II: La Hacienda Abandonada</h2>
+            <div class="scene-image">
+                <div class="house-scene">
+                    <div class="house-roof"></div>
+                    <div class="house-body"></div>
+                    <div class="house-door"></div>
+                    <div class="house-window"></div>
+                    <div class="house-window right"></div>
+                </div>
+            </div>
+            <p class="scene-text" id="chapter2Text">
+                Un hacendado lojano les ofrece una hacienda abandonada en las afueras. La casa, aunque deteriorada, tiene potencial. Las jóvenes la restauran con esmero y pronto se convierte en el lugar de fiestas nocturnas. La música, el vino y la danza llenan el ambiente. Pero algo en el aire de esa casa antigua susurra secretos oscuros...
+            </p>
+            <div class="choices" id="chapter2Choices">
+                <button class="choice-btn" onclick="makeChoice(2, 'a')">
+                    Organizar una gran fiesta para atraer a los nobles de la ciudad
+                </button>
+                <button class="choice-btn" onclick="makeChoice(2, 'b')">
+                    Investigar los rumores sobre la historia oscura de la hacienda
+                </button>
+                <button class="choice-btn" onclick="makeChoice(2, 'c')">
+                    Contratar sirvientes del pueblo para mantener la casa
+                </button>
+            </div>
+        </div>
+
+        <!-- Capítulo 3: El Caballero -->
+        <div class="chapter" id="chapter3">
+            <h2 class="chapter-title">Capítulo III: El Caballero de Negro</h2>
+            <div class="scene-image">
+                <div class="knight-silhouette">
+                    <div class="knight-head"></div>
+                    <div class="knight-body"></div>
+                    <div class="knight-spur"></div>
+                </div>
+                <div class="sparks" id="sparksContainer"></div>
+            </div>
+            <p class="scene-text" id="chapter3Text">
+                Una noche aparece un hombre alto, vestido de negro, con espuelas de oro que brillan al andar. Nadie lo había visto llegar, pero todos sienten su presencia. Baila en silencio y al final de cada noche deja una bolsa llena de oro. Su frase constante durante el baile resuena en la sala...
+            </p>
+            <div class="dialogue-box">
+                <div class="dialogue-speaker">El Caballero de Negro</div>
+                <div>¡Que se te hunda, que se te hunda!</div>
+            </div>
+            <div class="choices" id="chapter3Choices">
+                <button class="choice-btn" onclick="makeChoice(3, 'a')">
+                    Acercarte a bailar con el caballero misterioso
+                </button>
+                <button class="choice-btn" onclick="makeChoice(3, 'b')">
+                    Observar desde lejos, sintiendo inquietud
+                </button>
+                <button class="choice-btn" onclick="makeChoice(3, 'c')">
+                    Cuestionar de dónde proviene tanto oro
+                </button>
+            </div>
+        </div>
+
+        <!-- Capítulo 4: La Riqueza -->
+        <div class="chapter" id="chapter4">
+            <h2 class="chapter-title">Capítulo IV: La Riqueza y la Sirvienta</h2>
+            <div class="scene-image">
+                <div style="font-size: 3rem;">💰</div>
+            </div>
+            <p class="scene-text" id="chapter4Text">
+                Al tener tanto oro, las jóvenes contratan una sirvienta. Nadie del pueblo quiere el trabajo, así que llevan a una mujer humilde que vive con su hijo cerca del río Malacatos. La sirvienta se mantiene al margen de las fiestas, observando con ojos prudentes. Su hijo, un niño pequeño, a veces se asoma al salón desde las sombras.
+            </p>
+            <div class="choices" id="chapter4Choices">
+                <button class="choice-btn" onclick="makeChoice(4, 'a')">
+                    Ignorar a la sirvienta y seguir disfrutando de las fiestas
+                </button>
+                <button class="choice-btn" onclick="makeChoice(4, 'b')">
+                    Hablar con la sirvienta y escuchar sus preocupaciones
+                </button>
+                <button class="choice-btn" onclick="makeChoice(4, 'c')">
+                    Investigar el comportamiento extraño del niño
+                </button>
+            </div>
+        </div>
+
+        <!-- Capítulo 5: La Revelación -->
+        <div class="chapter" id="chapter5">
+            <h2 class="chapter-title">Capítulo V: La Revelación</h2>
+            <div class="scene-image">
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 10px;">
+                    <div style="font-size: 2rem;">👩‍👦</div>
+                    <div style="font-size: 1.5rem; color: #c04040;">🔥</div>
+                </div>
+            </div>
+            <p class="scene-text" id="chapter5Text">
+                Una noche, al escuchar al niño llorar, la sirvienta se acerca al salón. El niño dice que el caballero echa chispas por los pies, la boca y los ojos. La madre, aterrada, siente que algo maligno se avecina. El aire se vuelve denso y el calor aumenta. Las espuelas de oro brillan con intensidad sobrenatural...
+            </p>
+            <div class="mini-game">
+                <div class="mini-game-title">El Niño Grita:</div>
+                <p style="color: #c04040; font-style: italic; margin: 10px 0;">
+                    "¡Mamá, el caballero echa fuego! ¡Sus pies, su boca, sus ojos... todo arde!"
+                </p>
+                <p style="color: #8a7a5a; font-size: 0.9rem;">
+                    La sirvienta debe rezar para protegerse. Completa la oración:
+                </p>
+                <input type="text" class="prayer-input" id="prayerInput" placeholder="Escribe: Santo Dios, Santo Fuerte, Santo Inmortal">
+                <br>
+                <button class="prayer-btn" onclick="checkPrayer()">Rezar</button>
+                <p id="prayerResult" style="margin-top: 10px; color: #c04040;"></p>
+            </div>
+        </div>
+
+        <!-- Capítulo 6: El Juicio -->
+        <div class="chapter" id="chapter6">
+            <h2 class="chapter-title">Capítulo VI: El Juicio Final</h2>
+            <div class="scene-image">
+                <div class="abyss-scene">
+                    <div class="abyss-hole" id="abyssHole"></div>
+                    <div class="smoke" style="left: 80px; top: 50px; animation-delay: 0s;"></div>
+                    <div class="smoke" style="left: 100px; top: 60px; animation-delay: 1s;"></div>
+                    <div class="smoke" style="left: 120px; top: 45px; animation-delay: 2s;"></div>
+                </div>
+            </div>
+            <p class="scene-text" id="chapter6Text">
+                Al escuchar la oración, el caballero grita, da un salto y atraviesa el techo. Con un estruendo repite su espantosa frase: "¡Que se te hunda, que se te hunda!". En ese instante, el suelo del salón se abre. Un abismo sin fondo devora todo a su paso...
+            </p>
+            <div class="dialogue-box">
+                <div class="dialogue-speaker">El Caballero de Negro</div>
+                <div style="font-size: 1.3rem; color: #ff3300;">¡QUE SE TE HUNDA, QUE SE TE HUNDA!</div>
+            </div>
+            <div class="choices" id="chapter6Choices">
+                <button class="choice-btn" onclick="makeChoice(6, 'a')">
+                    Correr hacia la salida, dejando todo atrás
+                </button>
+                <button class="choice-btn" onclick="makeChoice(6, 'b')">
+                    Agarrar las bolsas de oro antes de huir
+                </button>
+                <button class="choice-btn" onclick="makeChoice(6, 'c')">
+                    Arrodillarte y rezar con la sirvienta
+                </button>
+            </div>
+        </div>
+
+        <!-- Final: Salvación -->
+        <div class="ending-screen" id="endingSalvation">
+            <h2 class="ending-title">La Salvación</h2>
+            <div class="scene-image" style="height: 200px;">
+                <div style="font-size: 4rem;">🕯️</div>
+            </div>
+            <p class="ending-text">
+                Todos los presentes fueron tragados por la tierra. Los invitados, las jóvenes piuranas, todos... menos tú y la sirvienta con su hijo, quienes fueron protegidos por la fe. Durante días, del agujero surgió un humo espeso, como si el infierno mismo hubiera respirado allí.
+            </p>
+            <p class="ending-text">
+                La casa quedó desierta, ennegrecida por dentro, como quemada por dentro. Nadie volvió a pisarla. Los vecinos susurran la historia por generaciones: que el diablo se había presentado con espuelas de oro y que la vanidad y el deseo habían abierto la puerta al castigo.
+            </p>
+            <p class="ending-text" style="color: #d4a853; font-style: italic;">
+                Desde entonces, la leyenda del caballero de las espuelas de oro sigue viva, como advertencia para quienes se dejan deslumbrar por la riqueza fácil y los encantos sin alma.
+            </p>
+            <button class="restart-btn" onclick="restartGame()">Volver a Jugar</button>
+        </div>
+
+        <!-- Final: Perdición -->
+        <div class="ending-screen" id="endingDamnation">
+            <h2 class="ending-title" style="color: #ff3300;">La Perdición</h2>
+            <div class="scene-image" style="height: 200px; background: #1a0505;">
+                <div style="font-size: 4rem;">🔥</div>
+            </div>
+            <p class="ending-text">
+                El suelo se abre bajo tus pies. Las espuelas de oro brillan una última vez mientras caes hacia las profundidades. La última cosa que escuchas es la risa del caballero y su frase eterna: "¡Que se te hunda, que se te hunda!".
+            </p>
+            <p class="ending-text" style="color: #c04040;">
+                La vanidad y la codicia te han condenado. El oro que tanto deseaste se convierte en cenizas mientras desciendes hacia la oscuridad eterna.
+            </p>
+            <button class="restart-btn" onclick="restartGame()">Intentar de Nuevo</button>
+        </div>
+
+        <!-- Final: Escape -->
+        <div class="ending-screen" id="endingEscape">
+            <h2 class="ending-title" style="color: #8a7a5a;">El Escape</h2>
+            <div class="scene-image" style="height: 200px;">
+                <div style="font-size: 4rem;">🏃</div>
+            </div>
+            <p class="ending-text">
+                Logras escapar de la hacienda, pero no de la culpa. Desde lejos, escuchas los gritos de quienes quedaron atrás. La casa se derrumba sobre sí misma y del lugar surge un humo espeso durante días.
+            </p>
+            <p class="ending-text">
+                Vives el resto de tus días atormentado por lo que presenciaste. Nunca más pisas Loja y cada septiembre, cuando llega la feria, sueñas con espuelas de oro brillando en la oscuridad.
+            </p>
+            <button class="restart-btn" onclick="restartGame()">Volver a Jugar</button>
+        </div>
+    </div>
+
+    <script>
+        // Variables del juego
+        let gameState = {
+            vanity: 20,
+            fear: 10,
+            faith: 30,
+            gold: 0,
+            inventory: [],
+            currentChapter: 1,
+            choices: []
+        };
+
+        let currentChapter = 1;
+        let totalChapters = 6;
+
+        // Crear partículas doradas
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 10 + 's';
+                particle.style.animationDuration = (8 + Math.random() * 6) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // Crear chispas
+        function createSparks() {
+            const container = document.getElementById('sparksContainer');
+            for (let i = 0; i < 10; i++) {
+                setTimeout(() => {
+                    const spark = document.createElement('div');
+                    spark.className = 'spark';
+                    spark.style.left = (30 + Math.random() * 40) + 'px';
+                    spark.style.top = (80 + Math.random() * 30) + 'px';
+                    container.appendChild(spark);
+                    setTimeout(() => spark.remove(), 500);
+                }, i * 200);
+            }
+        }
+
+        // Actualizar barras de estadísticas
+        function updateStats() {
+            document.getElementById('vanityBar').style.width = gameState.vanity + '%';
+            document.getElementById('fearBar').style.width = gameState.fear + '%';
+            document.getElementById('faithBar').style.width = gameState.faith + '%';
+            document.getElementById('goldBar').style.width = Math.min(gameState.gold, 100) + '%';
+        }
+
+        // Actualizar inventario
+        function updateInventory() {
+            const list = document.getElementById('inventoryList');
+            if (gameState.inventory.length === 0) {
+                list.innerHTML = '<div class="inventory-item">Nada aún...</div>';
+            } else {
+                list.innerHTML = gameState.inventory.map(item => {
+                    let className = 'inventory-item';
+                    if (item.includes('oro') || item.includes('Oro')) className += ' gold';
+                    if (item.includes('fe') || item.includes('Fe')) className += ' faith';
+                    return `<div class="${className}">${item}</div>`;
+                }).join('');
+            }
+        }
+
+        // Actualizar barra de progreso
+        function updateProgress() {
+            const progress = (currentChapter / totalChapters) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        // Iniciar juego
+        function startGame() {
+            document.getElementById('introScreen').classList.add('hidden');
+            setTimeout(() => {
+                document.getElementById('introScreen').style.display = 'none';
+                document.getElementById('gameContainer').classList.add('active');
+                createParticles();
+                updateStats();
+                updateProgress();
+            }, 2000);
+        }
+
+        // Cambiar capítulo
+        function changeChapter(chapterNum) {
+            document.querySelectorAll('.chapter').forEach(ch => ch.classList.remove('active'));
+            document.getElementById('chapter' + chapterNum).classList.add('active');
+            currentChapter = chapterNum;
+            updateProgress();
+
+            // Efectos especiales según capítulo
+            if (chapterNum === 3) {
+                setTimeout(createSparks, 1000);
+            }
+            if (chapterNum === 6) {
+                document.body.classList.add('shake');
+                setTimeout(() => document.body.classList.remove('shake'), 500);
+            }
+        }
+
+        // Mostrar final
+        function showEnding(endingType) {
+            document.querySelectorAll('.chapter').forEach(ch => ch.classList.remove('active'));
+            document.getElementById('ending' + endingType).classList.add('active');
+
+            if (endingType === 'Damnation') {
+                document.body.classList.add('flash');
+                setTimeout(() => document.body.classList.remove('flash'), 300);
+            }
+        }
+
+        // Tomar decisión
+        function makeChoice(chapter, choice) {
+            gameState.choices.push({chapter, choice});
+
+            switch(chapter) {
+                case 1:
+                    if (choice === 'a') {
+                        gameState.vanity += 10;
+                        gameState.fear += 5;
+                        changeChapter(2);
+                    } else if (choice === 'b') {
+                        gameState.vanity += 5;
+                        gameState.fear += 15;
+                        // Texto alternativo
+                        document.getElementById('chapter2Text').textContent = 
+                            "Después de mucho insistir, un comerciante acepta darles refugio, pero las condiciones son precarias. Deciden finalmente aceptar la oferta del hacendado. La casa, aunque deteriorada, tiene potencial. Las jóvenes la restauran con esmero y pronto se convierte en el lugar de fiestas nocturnas.";
+                        changeChapter(2);
+                    } else {
+                        showEnding('Escape');
+                    }
+                    break;
+
+                case 2:
+                    if (choice === 'a') {
+                        gameState.vanity += 20;
+                        gameState.gold += 20;
+                        gameState.inventory.push('Invitaciones de fiesta');
+                        changeChapter(3);
+                    } else if (choice === 'b') {
+                        gameState.fear += 15;
+                        gameState.faith += 10;
+                        gameState.inventory.push('Conocimiento de la historia');
+                        document.getElementById('chapter3Text').textContent = 
+                            "Investigas y descubres que la hacienda fue construida sobre antiguos terrenos donde se practicaban rituales oscuros. Una noche, mientras lees los viejos registros, aparece un hombre alto, vestido de negro, con espuelas de oro que brillan al andar. Nadie lo había visto llegar...";
+                        changeChapter(3);
+                    } else {
+                        gameState.vanity += 5;
+                        gameState.gold += 10;
+                        document.getElementById('chapter3Text').textContent = 
+                            "Nadie del pueblo quiere trabajar en la hacienda. La soledad aumenta el misterio. Una noche, mientras preparan una cena íntima, aparece un hombre alto, vestido de negro, con espuelas de oro que brillan al andar. Nadie lo había visto llegar...";
+                        changeChapter(3);
+                    }
+                    break;
+
+                case 3:
+                    if (choice === 'a') {
+                        gameState.vanity += 25;
+                        gameState.gold += 40;
+                        gameState.fear += 10;
+                        gameState.inventory.push('Espuelas de oro (brujas)');
+                        document.getElementById('chapter4Text').textContent = 
+                            "Bailas con el caballero toda la noche. Sus espuelas de oro brillan con cada paso. Al amanecer, te entrega una bolsa pesada de oro. La tentación crece. Al tener tanto oro, las jóvenes contratan una sirvienta. Nadie del pueblo quiere el trabajo...";
+                        changeChapter(4);
+                    } else if (choice === 'b') {
+                        gameState.fear += 20;
+                        gameState.faith += 15;
+                        gameState.inventory.push('Intuición de peligro');
+                        changeChapter(4);
+                    } else {
+                        gameState.fear += 15;
+                        gameState.faith += 10;
+                        gameState.gold += 15;
+                        document.getElementById('chapter4Text').textContent = 
+                            "Cuestionas el origen del oro, pero las otras jóvenes te callan. El caballero sonríe con satisfacción. Al tener tanto oro, contratan una sirvienta. Nadie del pueblo quiere el trabajo, así que llevan a una mujer humilde que vive con su hijo cerca del río Malacatos...";
+                        changeChapter(4);
+                    }
+                    break;
+
+                case 4:
+                    if (choice === 'a') {
+                        gameState.vanity += 15;
+                        gameState.gold += 20;
+                        changeChapter(5);
+                    } else if (choice === 'b') {
+                        gameState.faith += 20;
+                        gameState.fear += 5;
+                        gameState.inventory.push('Amistad con la sirvienta');
+                        document.getElementById('chapter5Text').textContent = 
+                            "La sirvienta te confiesa que su hijo ha estado viendo cosas extrañas. 'El hombre de negro no es humano', susurra. Una noche, al escuchar al niño llorar, se acerca al salón. El niño dice que el caballero echa chispas por los pies, la boca y los ojos...";
+                        changeChapter(5);
+                    } else {
+                        gameState.fear += 20;
+                        gameState.faith += 15;
+                        gameState.inventory.push('Visión del niño');
+                        changeChapter(5);
+                    }
+                    break;
+
+                case 6:
+                    if (choice === 'a') {
+                        if (gameState.faith >= 50) {
+                            showEnding('Salvation');
+                        } else {
+                            showEnding('Escape');
+                        }
+                    } else if (choice === 'b') {
+                        gameState.gold += 30;
+                        gameState.vanity += 20;
+                        showEnding('Damnation');
+                    } else {
+                        gameState.faith += 30;
+                        showEnding('Salvation');
+                    }
+                    break;
+            }
+
+            updateStats();
+            updateInventory();
+        }
+
+        // Verificar oración
+        function checkPrayer() {
+            const input = document.getElementById('prayerInput').value.trim().toLowerCase();
+            const correct = "santo dios, santo fuerte, santo inmortal";
+
+            if (input === correct) {
+                document.getElementById('prayerResult').textContent = "✓ La oración resuena con poder divino...";
+                document.getElementById('prayerResult').style.color = '#d4a853';
+                gameState.faith += 25;
+                gameState.inventory.push('Protección divina');
+                updateStats();
+                updateInventory();
+
+                setTimeout(() => {
+                    changeChapter(6);
+                }, 1500);
+            } else {
+                document.getElementById('prayerResult').textContent = "✗ La oración es incorrecta. Intenta de nuevo...";
+                document.getElementById('prayerResult').style.color = '#c04040';
+                gameState.fear += 10;
+                updateStats();
+            }
+        }
+
+        // Reiniciar juego
+        function restartGame() {
+            gameState = {
+                vanity: 20,
+                fear: 10,
+                faith: 30,
+                gold: 0,
+                inventory: [],
+                currentChapter: 1,
+                choices: []
+            };
+            currentChapter = 1;
+
+            document.querySelectorAll('.ending-screen').forEach(e => e.classList.remove('active'));
+            document.querySelectorAll('.chapter').forEach(ch => ch.classList.remove('active'));
+            document.getElementById('chapter1').classList.add('active');
+
+            // Restaurar textos originales
+            document.getElementById('chapter2Text').textContent = 
+                "Un hacendado lojano les ofrece una hacienda abandonada en las afueras. La casa, aunque deteriorada, tiene potencial. Las jóvenes la restauran con esmero y pronto se convierte en el lugar de fiestas nocturnas. La música, el vino y la danza llenan el ambiente. Pero algo en el aire de esa casa antigua susurra secretos oscuros...";
+            document.getElementById('chapter3Text').textContent = 
+                "Una noche aparece un hombre alto, vestido de negro, con espuelas de oro que brillan al andar. Nadie lo había visto llegar, pero todos sienten su presencia. Baila en silencio y al final de cada noche deja una bolsa llena de oro. Su frase constante durante el baile resuena en la sala...";
+            document.getElementById('chapter4Text').textContent = 
+                "Al tener tanto oro, las jóvenes contratan una sirvienta. Nadie del pueblo quiere el trabajo, así que llevan a una mujer humilde que vive con su hijo cerca del río Malacatos. La sirvienta se mantiene al margen de las fiestas, observando con ojos prudentes. Su hijo, un niño pequeño, a veces se asoma al salón desde las sombras.";
+            document.getElementById('chapter5Text').textContent = 
+                "Una noche, al escuchar al niño llorar, la sirvienta se acerca al salón. El niño dice que el caballero echa chispas por los pies, la boca y los ojos. La madre, aterrada, siente que algo maligno se avecina. El aire se vuelve denso y el calor aumenta. Las espuelas de oro brillan con intensidad sobrenatural...";
+
+            document.getElementById('prayerInput').value = '';
+            document.getElementById('prayerResult').textContent = '';
+
+            updateStats();
+            updateInventory();
+            updateProgress();
+        }
+
+        // Efecto de escritura para el título
+        window.addEventListener('load', () => {
+            const title = document.querySelector('.intro-title');
+            title.style.animation = 'none';
+            setTimeout(() => {
+                title.style.animation = 'glow 3s ease-in-out infinite';
+            }, 100);
+        });
+    </script>
+</body>
+</html>
